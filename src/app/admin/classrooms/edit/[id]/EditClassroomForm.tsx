@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 
 type Teacher = {
@@ -20,6 +20,7 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const [loadingDelete, setLoadingDelete] = useState(false);
 
   const [formData, setFormData] = useState({
     nombre: classroom.nombre,
@@ -60,14 +61,52 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
 
       const data = await res.json();
 
-      if (data.success) {
-        router.push("/admin/classrooms");
-        router.refresh();
+      if (!res.ok || !data.success) {
+        alert(data.message || "No se pudieron guardar los cambios.");
+        return;
       }
+
+      router.push("/admin/classrooms");
+      router.refresh();
     } catch (error) {
       console.error(error);
+      alert("Ocurrió un error al guardar los cambios.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      `¿Deseas eliminar permanentemente la clase "${classroom.nombre}" y todo su contenido?\n\nEsta acción no se puede deshacer.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setLoadingDelete(true);
+
+      const res = await fetch(`/api/admin/classrooms/${classroom.id}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        alert(data.message || "No se pudo eliminar la clase.");
+        return;
+      }
+
+      alert("La clase fue eliminada correctamente.");
+
+      router.push("/admin/classrooms");
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+
+      alert("Ocurrió un error al eliminar la clase.");
+    } finally {
+      setLoadingDelete(false);
     }
   };
 
@@ -91,11 +130,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
               px-5
               rounded-2xl
               bg-blue-500
-              border
-              border-slate-200
-            
+              hover:bg-blue-600
               transition
-              text-white-700
+              text-white
               font-medium
               flex
               items-center
@@ -144,6 +181,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
                   border
                   border-slate-200
                   text-gray-700
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
                 "
               />
             </div>
@@ -168,6 +208,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
                   border
                   border-slate-200
                   text-gray-700
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
                 "
               />
             </div>
@@ -190,6 +233,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
                   border
                   border-slate-200
                   text-gray-700
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
                 "
               >
                 <option value="Presencial">Presencial</option>
@@ -220,6 +266,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
                   border
                   border-slate-200
                   text-gray-700
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
                 "
               />
             </div>
@@ -242,6 +291,9 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
                   border
                   border-slate-200
                   text-gray-700
+                  outline-none
+                  focus:ring-2
+                  focus:ring-blue-500
                 "
               >
                 <option value="">Seleccionar profesor</option>
@@ -256,16 +308,18 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
               </select>
             </div>
 
-            {/* BUTTON */}
+            {/* GUARDAR */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || loadingDelete}
               className="
                 w-full
                 h-14
                 rounded-2xl
                 bg-blue-600
                 hover:bg-blue-700
+                disabled:opacity-50
+                disabled:cursor-not-allowed
                 transition
                 text-white
                 font-semibold
@@ -274,6 +328,78 @@ export default function EditClassroomForm({ classroom, teachers }: Props) {
               {loading ? "Guardando..." : "Guardar cambios"}
             </button>
           </form>
+
+          {/* ZONA DE PELIGRO */}
+          <div className="mt-10 pt-8 border-t border-slate-200">
+            <div
+              className="
+                rounded-2xl
+                border
+                border-red-200
+                bg-red-50
+                p-5
+                sm:p-6
+              "
+            >
+              <div className="flex items-start gap-4">
+                <div
+                  className="
+                    flex
+                    w-11
+                    h-11
+                    shrink-0
+                    items-center
+                    justify-center
+                    rounded-xl
+                    bg-red-100
+                  "
+                >
+                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                </div>
+
+                <div className="flex-1">
+                  <h3 className="font-bold text-black">Eliminar classroom</h3>
+
+                  <p className="mt-1 text-sm leading-relaxed text-red-700">
+                    Esta acción eliminará permanentemente la clase y todo el
+                    contenido relacionado. No podrá deshacerse.
+                  </p>
+
+                  <button
+                    type="button"
+                    disabled={loading || loadingDelete}
+                    onClick={handleDelete}
+                    className="
+                      mt-5
+                      flex
+                      w-full
+                      sm:w-auto
+                      items-center
+                      justify-center
+                      gap-2
+                      h-12
+                      px-5
+                      rounded-xl
+                      bg-red-600
+                      hover:bg-red-700
+                      active:bg-red-800
+                      disabled:opacity-50
+                      disabled:cursor-not-allowed
+                      text-white
+                      font-semibold
+                      transition
+                    "
+                  >
+                    <Trash2 size={18} />
+
+                    {loadingDelete
+                      ? "Eliminando classroom..."
+                      : "Eliminar permanentemente"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </main>
