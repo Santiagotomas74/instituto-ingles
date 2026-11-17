@@ -17,12 +17,6 @@ export async function GET(
   },
 ) {
   try {
-    /*
-    =====================================
-    AUTENTICACIÓN
-    =====================================
-    */
-
     const cookieStore = await cookies();
 
     const teacherId = cookieStore.get("user_id")?.value;
@@ -34,17 +28,9 @@ export async function GET(
           success: false,
           message: "No autorizado",
         },
-        {
-          status: 403,
-        },
+        { status: 403 },
       );
     }
-
-    /*
-    =====================================
-    OBTENER ID
-    =====================================
-    */
 
     const { id } = await params;
 
@@ -54,17 +40,9 @@ export async function GET(
           success: false,
           message: "El ID del boletín es obligatorio",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
-
-    /*
-    =====================================
-    OBTENER BOLETÍN
-    =====================================
-    */
 
     const result = await query(
       `
@@ -85,6 +63,16 @@ export async function GET(
         nota_2,
         nota_3,
         promedio,
+
+        -- EXÁMENES MOCK
+        mock1_written,
+        mock1_oral,
+        mock2_written,
+        mock2_oral,
+        mock3_written,
+        mock3_oral,
+        mock4_written,
+        mock4_oral,
 
         behaviour_1,
         behaviour_2,
@@ -115,29 +103,15 @@ export async function GET(
       [id, teacherId],
     );
 
-    /*
-    =====================================
-    NO ENCONTRADO
-    =====================================
-    */
-
     if (result.rows.length === 0) {
       return NextResponse.json(
         {
           success: false,
           message: "Boletín no encontrado o no autorizado",
         },
-        {
-          status: 404,
-        },
+        { status: 404 },
       );
     }
-
-    /*
-    =====================================
-    RESPUESTA
-    =====================================
-    */
 
     return NextResponse.json({
       success: true,
@@ -151,9 +125,7 @@ export async function GET(
         success: false,
         message: "Error obteniendo boletín",
       },
-      {
-        status: 500,
-      },
+      { status: 500 },
     );
   }
 }
@@ -172,12 +144,6 @@ type Params = {
 
 export async function PATCH(request: Request, { params }: Params) {
   try {
-    /*
-    =====================================
-    AUTENTICACIÓN
-    =====================================
-    */
-
     const cookieStore = await cookies();
 
     const teacherId = cookieStore.get("user_id")?.value;
@@ -189,17 +155,9 @@ export async function PATCH(request: Request, { params }: Params) {
           success: false,
           message: "No autorizado",
         },
-        {
-          status: 403,
-        },
+        { status: 403 },
       );
     }
-
-    /*
-    =====================================
-    OBTENER ID DEL BOLETÍN
-    =====================================
-    */
 
     const { id: boletinId } = await params;
 
@@ -209,17 +167,9 @@ export async function PATCH(request: Request, { params }: Params) {
           success: false,
           message: "El ID del boletín es obligatorio",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
-
-    /*
-    =====================================
-    BODY
-    =====================================
-    */
 
     const body = await request.json();
 
@@ -232,6 +182,16 @@ export async function PATCH(request: Request, { params }: Params) {
       nota_2,
       nota_3,
       promedio,
+
+      // EXÁMENES MOCK
+      mock1_written,
+      mock1_oral,
+      mock2_written,
+      mock2_oral,
+      mock3_written,
+      mock3_oral,
+      mock4_written,
+      mock4_oral,
 
       behaviour_1,
       behaviour_2,
@@ -248,7 +208,7 @@ export async function PATCH(request: Request, { params }: Params) {
       behaviour_final,
       observaciones_final,
     } = body;
-    console.log("Body recibido:", body);
+
     /*
     =====================================
     VALIDAR PROPIEDAD
@@ -257,8 +217,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
     const boletinResult = await query(
       `
-      SELECT
-        id
+      SELECT id
       FROM boletines
       WHERE id = $1
         AND teacher_id = $2
@@ -273,9 +232,7 @@ export async function PATCH(request: Request, { params }: Params) {
           success: false,
           message: "Boletín no encontrado o no autorizado",
         },
-        {
-          status: 404,
-        },
+        { status: 404 },
       );
     }
 
@@ -296,28 +253,37 @@ export async function PATCH(request: Request, { params }: Params) {
         nota_1 = $4,
         nota_2 = $5,
         nota_3 = $6,
-
         promedio = $7,
 
-        behaviour_1 = $8,
-        behaviour_2 = $9,
-        behaviour_3 = $10,
+        -- EXÁMENES MOCK
+        mock1_written = $8,
+        mock1_oral = $9,
+        mock2_written = $10,
+        mock2_oral = $11,
+        mock3_written = $12,
+        mock3_oral = $13,
+        mock4_written = $14,
+        mock4_oral = $15,
 
-        ausentes = $11,
-        ausentes_2 = $12,
-        ausentes_3 = $13,
+        behaviour_1 = $16,
+        behaviour_2 = $17,
+        behaviour_3 = $18,
 
-        observaciones_1 = $14,
-        observaciones_2 = $15,
-        observaciones_3 = $16,
+        ausentes = $19,
+        ausentes_2 = $20,
+        ausentes_3 = $21,
 
-        behaviour_final = $17,
-        observaciones_final = $18,
+        observaciones_1 = $22,
+        observaciones_2 = $23,
+        observaciones_3 = $24,
+
+        behaviour_final = $25,
+        observaciones_final = $26,
 
         updated_at = NOW()
 
-      WHERE id = $19
-        AND teacher_id = $20
+      WHERE id = $27
+        AND teacher_id = $28
 
       RETURNING *
       `,
@@ -330,6 +296,15 @@ export async function PATCH(request: Request, { params }: Params) {
         nota_2,
         nota_3,
         promedio,
+
+        mock1_written,
+        mock1_oral,
+        mock2_written,
+        mock2_oral,
+        mock3_written,
+        mock3_oral,
+        mock4_written,
+        mock4_oral,
 
         behaviour_1,
         behaviour_2,
@@ -351,21 +326,13 @@ export async function PATCH(request: Request, { params }: Params) {
       ],
     );
 
-    /*
-    =====================================
-    RESPUESTA
-    =====================================
-    */
-
     if (result.rows.length === 0) {
       return NextResponse.json(
         {
           success: false,
           message: "No se pudo actualizar el boletín",
         },
-        {
-          status: 404,
-        },
+        { status: 404 },
       );
     }
 
@@ -382,9 +349,7 @@ export async function PATCH(request: Request, { params }: Params) {
         success: false,
         message: "Error actualizando boletín",
       },
-      {
-        status: 500,
-      },
+      { status: 500 },
     );
   }
 }

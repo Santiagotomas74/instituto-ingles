@@ -139,6 +139,7 @@ CREAR BOLETÍN
 POST /api/teacher/boletines
 ====================================================
 */
+
 export async function POST(request: Request) {
   try {
     /*
@@ -155,9 +156,7 @@ export async function POST(request: Request) {
           success: false,
           message: "No autorizado",
         },
-        {
-          status: 403,
-        },
+        { status: 403 },
       );
     }
 
@@ -182,6 +181,16 @@ export async function POST(request: Request) {
       nota_1,
       nota_2,
       nota_3,
+
+      // EXÁMENES MOCK
+      mock1_written,
+      mock1_oral,
+      mock2_written,
+      mock2_oral,
+      mock3_written,
+      mock3_oral,
+      mock4_written,
+      mock4_oral,
 
       behaviour_1,
       behaviour_2,
@@ -214,9 +223,7 @@ export async function POST(request: Request) {
           success: false,
           message: "El estudiante es obligatorio",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
 
@@ -226,9 +233,7 @@ export async function POST(request: Request) {
           success: false,
           message: "El DNI del estudiante es obligatorio",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
 
@@ -236,11 +241,6 @@ export async function POST(request: Request) {
     ====================================================
     BUSCAR ALUMNO
     ====================================================
-
-    Buscamos los datos directamente en students.
-
-    No confiamos en nombre/apellido enviados
-    desde el frontend.
     */
 
     const studentResult = await query(
@@ -265,19 +265,11 @@ export async function POST(request: Request) {
           success: false,
           message: "El estudiante no existe o el DNI no coincide",
         },
-        {
-          status: 404,
-        },
+        { status: 404 },
       );
     }
 
     const student = studentResult.rows[0];
-
-    /*
-    ====================================================
-    DATOS DEL ALUMNO
-    ====================================================
-    */
 
     const estudianteNombre = student.nombre;
     const estudianteApellido = student.apellido;
@@ -287,11 +279,6 @@ export async function POST(request: Request) {
     ====================================================
     BUSCAR PROFESOR
     ====================================================
-
-    El profesor se obtiene desde el usuario autenticado.
-
-    Nunca confiamos en datos del profesor enviados
-    desde el frontend.
     */
 
     const teacherResult = await query(
@@ -313,19 +300,11 @@ export async function POST(request: Request) {
           success: false,
           message: "El profesor autenticado no existe",
         },
-        {
-          status: 404,
-        },
+        { status: 404 },
       );
     }
 
     const teacher = teacherResult.rows[0];
-
-    /*
-    ====================================================
-    DATOS DEL PROFESOR
-    ====================================================
-    */
 
     const profesorNombre = teacher.nombre;
     const profesorApellido = teacher.apellido;
@@ -334,9 +313,6 @@ export async function POST(request: Request) {
     ====================================================
     NIVEL
     ====================================================
-
-    Preferimos el nivel enviado por el formulario.
-    Si no existe, usamos el nivel del alumno.
     */
 
     const nivelFinal = nivel || student.nivel || null;
@@ -349,8 +325,7 @@ export async function POST(request: Request) {
 
     const existing = await query(
       `
-      SELECT
-        id
+      SELECT id
       FROM boletines
       WHERE dni = $1
       LIMIT 1
@@ -365,9 +340,7 @@ export async function POST(request: Request) {
           message: "El estudiante ya tiene un boletín creado",
           boletinId: existing.rows[0].id,
         },
-        {
-          status: 409,
-        },
+        { status: 409 },
       );
     }
 
@@ -377,20 +350,37 @@ export async function POST(request: Request) {
     ====================================================
     */
 
-    const nota1 =
-      nota_1 === "" || nota_1 === undefined || nota_1 === null
-        ? null
-        : Number(nota_1);
+    const normalizarNota = (valor: unknown): number | null => {
+      if (valor === "" || valor === undefined || valor === null) {
+        return null;
+      }
 
-    const nota2 =
-      nota_2 === "" || nota_2 === undefined || nota_2 === null
-        ? null
-        : Number(nota_2);
+      const numero = Number(valor);
 
-    const nota3 =
-      nota_3 === "" || nota_3 === undefined || nota_3 === null
-        ? null
-        : Number(nota_3);
+      return Number.isFinite(numero) ? numero : null;
+    };
+
+    const nota1 = normalizarNota(nota_1);
+    const nota2 = normalizarNota(nota_2);
+    const nota3 = normalizarNota(nota_3);
+
+    /*
+    ====================================================
+    NORMALIZAR NOTAS MOCK
+    ====================================================
+    */
+
+    const mock1Written = normalizarNota(mock1_written);
+    const mock1Oral = normalizarNota(mock1_oral);
+
+    const mock2Written = normalizarNota(mock2_written);
+    const mock2Oral = normalizarNota(mock2_oral);
+
+    const mock3Written = normalizarNota(mock3_written);
+    const mock3Oral = normalizarNota(mock3_oral);
+
+    const mock4Written = normalizarNota(mock4_written);
+    const mock4Oral = normalizarNota(mock4_oral);
 
     /*
     ====================================================
@@ -398,20 +388,9 @@ export async function POST(request: Request) {
     ====================================================
     */
 
-    const ausentes1 =
-      ausentes === "" || ausentes === undefined || ausentes === null
-        ? null
-        : Number(ausentes);
-
-    const ausentes2 =
-      ausentes_2 === "" || ausentes_2 === undefined || ausentes_2 === null
-        ? null
-        : Number(ausentes_2);
-
-    const ausentes3 =
-      ausentes_3 === "" || ausentes_3 === undefined || ausentes_3 === null
-        ? null
-        : Number(ausentes_3);
+    const ausentes1 = normalizarNota(ausentes);
+    const ausentes2 = normalizarNota(ausentes_2);
+    const ausentes3 = normalizarNota(ausentes_3);
 
     /*
     ====================================================
@@ -471,6 +450,16 @@ export async function POST(request: Request) {
         nota_1,
         nota_2,
         nota_3,
+
+        mock1_written,
+        mock1_oral,
+        mock2_written,
+        mock2_oral,
+        mock3_written,
+        mock3_oral,
+        mock4_written,
+        mock4_oral,
+
         promedio,
 
         behaviour_1,
@@ -500,46 +489,25 @@ export async function POST(request: Request) {
         updated_at
       )
       VALUES (
-        $1,
-        $2,
-        $3,
-        $4,
-        $5,
-        $6,
-        $7,
-        $8,
-        $9,
-        $10,
-        $11,
-        $12,
-        $13,
-        $14,
-        $15,
-        $16,
-        $17,
-        $18,
-        $19,
+        $1, $2, $3, $4, $5, $6,
+        $7, $8,
+        $9, $10, $11,
+        $12, $13, $14, $15,
+        $16, $17, $18, $19,
         $20,
-        $21,
-        $22,
-        $23,
-        $24,
-        $25,
-        $26,
+        $21, $22, $23,
+        $24, $25, $26,
         $27,
-        $28,
-        NOW(),
-        NOW()
+        $28, $29, $30,
+        $31, $32,
+        $33, $34,
+        $35, $36,
+        NOW(), NOW()
       )
       RETURNING *
       `,
       [
-        /*
-        ================================
-        ALUMNO
-        ================================
-        */
-
+        // ALUMNO
         estudianteDni,
         estudianteNombre,
         estudianteApellido,
@@ -548,82 +516,54 @@ export async function POST(request: Request) {
         anio ? Number(anio) : null,
         nivelFinal,
 
-        /*
-        ================================
-        PROFESOR
-        ================================
-        */
-
+        // PROFESOR
         profesorNombre,
         profesorApellido,
 
-        /*
-        ================================
-        NOTAS
-        ================================
-        */
-
+        // NOTAS
         nota1,
         nota2,
         nota3,
+
+        // EXÁMENES MOCK
+        mock1Written,
+        mock1Oral,
+        mock2Written,
+        mock2Oral,
+        mock3Written,
+        mock3Oral,
+        mock4Written,
+        mock4Oral,
+
+        // PROMEDIO
         promedio,
 
-        /*
-        ================================
-        COMPORTAMIENTO
-        ================================
-        */
-
+        // COMPORTAMIENTO
         behaviour_1 || null,
         behaviour_2 || null,
         behaviour_3 || null,
 
-        /*
-        ================================
-        AUSENCIAS
-        ================================
-        */
-
+        // AUSENCIAS
         ausentes1,
         ausentes2,
         ausentes3,
 
         ausentesPromedio,
 
-        /*
-        ================================
-        OBSERVACIONES
-        ================================
-        */
-
+        // OBSERVACIONES
         observaciones_1 || null,
         observaciones_2 || null,
         observaciones_3 || null,
 
-        /*
-        ================================
-        EVALUACIÓN FINAL
-        ================================
-        */
-
+        // EVALUACIÓN FINAL
         behaviour_final || null,
         observaciones_final || null,
 
-        /*
-        ================================
-        ACLARACIONES
-        ================================
-        */
-
+        // ACLARACIONES
         aclaracion_padre || null,
         aclaracion_estudiante || null,
 
-        /*
-        ================================
-        RELACIONES
-        ================================
-        */
-
+        // RELACIONES
         student_id,
         teacherId,
       ],
@@ -641,9 +581,7 @@ export async function POST(request: Request) {
         message: "Boletín creado correctamente",
         boletin: result.rows[0],
       },
-      {
-        status: 201,
-      },
+      { status: 201 },
     );
   } catch (error) {
     console.error("Error creando boletín:", error);
@@ -653,9 +591,7 @@ export async function POST(request: Request) {
         success: false,
         message: "Error creando boletín",
       },
-      {
-        status: 500,
-      },
+      { status: 500 },
     );
   }
 }

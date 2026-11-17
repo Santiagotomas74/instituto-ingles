@@ -100,6 +100,21 @@ export type Boletin = {
   FECHAS
   */
 
+  /*
+  EXÁMENES MOCK
+  */
+
+  mock1_written: number | null;
+  mock1_oral: number | null;
+
+  mock2_written: number | null;
+  mock2_oral: number | null;
+
+  mock3_written: number | null;
+  mock3_oral: number | null;
+
+  mock4_written: number | null;
+  mock4_oral: number | null;
   created_at: string | null;
   updated_at: string | null;
 };
@@ -134,6 +149,17 @@ type FormData = {
 
   behaviour_final: string;
   observaciones_final: string;
+  mock1_written: string;
+  mock1_oral: string;
+
+  mock2_written: string;
+  mock2_oral: string;
+
+  mock3_written: string;
+  mock3_oral: string;
+
+  mock4_written: string;
+  mock4_oral: string;
 };
 
 /*
@@ -209,7 +235,21 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
     observaciones_2: boletin.observaciones_2 ?? "",
 
     observaciones_3: boletin.observaciones_3 ?? "",
+    /*
+    EXÁMENES MOCK
+    */
 
+    mock1_written: boletin.mock1_written?.toString() ?? "",
+    mock1_oral: boletin.mock1_oral?.toString() ?? "",
+
+    mock2_written: boletin.mock2_written?.toString() ?? "",
+    mock2_oral: boletin.mock2_oral?.toString() ?? "",
+
+    mock3_written: boletin.mock3_written?.toString() ?? "",
+    mock3_oral: boletin.mock3_oral?.toString() ?? "",
+
+    mock4_written: boletin.mock4_written?.toString() ?? "",
+    mock4_oral: boletin.mock4_oral?.toString() ?? "",
     /*
     EVALUACIÓN FINAL
     */
@@ -376,7 +416,33 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
           formData.observaciones_3.trim() === ""
             ? null
             : formData.observaciones_3.trim(),
+        /*
+        EXÁMENES MOCK
+        */
 
+        mock1_written:
+          formData.mock1_written === "" ? null : Number(formData.mock1_written),
+
+        mock1_oral:
+          formData.mock1_oral === "" ? null : Number(formData.mock1_oral),
+
+        mock2_written:
+          formData.mock2_written === "" ? null : Number(formData.mock2_written),
+
+        mock2_oral:
+          formData.mock2_oral === "" ? null : Number(formData.mock2_oral),
+
+        mock3_written:
+          formData.mock3_written === "" ? null : Number(formData.mock3_written),
+
+        mock3_oral:
+          formData.mock3_oral === "" ? null : Number(formData.mock3_oral),
+
+        mock4_written:
+          formData.mock4_written === "" ? null : Number(formData.mock4_written),
+
+        mock4_oral:
+          formData.mock4_oral === "" ? null : Number(formData.mock4_oral),
         /*
         EVALUACIÓN FINAL
         */
@@ -926,6 +992,143 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
           <span className="text-3xl font-bold text-cyan-700">
             {promedioCalculado !== null ? promedioCalculado.toFixed(2) : "-"}
           </span>
+        </div>
+      </section>
+
+      {/* =================================================
+          EXÁMENES MOCK
+      ================================================= */}
+
+      <section
+        className="
+          bg-white
+          border
+          border-slate-200
+          rounded-3xl
+          p-6
+          shadow-sm
+          space-y-6
+        "
+      >
+        <div>
+          <div className="flex items-center gap-2">
+            <ClipboardList className="text-cyan-600" size={21} />
+
+            <h2 className="text-lg font-bold text-slate-900">Exámenes Mock</h2>
+          </div>
+
+          <p className="text-sm text-slate-500 mt-2">
+            Modificá las calificaciones escritas y orales de cada examen.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {[
+            {
+              number: 1,
+              written: "mock1_written",
+              oral: "mock1_oral",
+            },
+            {
+              number: 2,
+              written: "mock2_written",
+              oral: "mock2_oral",
+            },
+            {
+              number: 3,
+              written: "mock3_written",
+              oral: "mock3_oral",
+            },
+            {
+              number: 4,
+              written: "mock4_written",
+              oral: "mock4_oral",
+            },
+          ].map((mock) => (
+            <div
+              key={mock.number}
+              className="
+                rounded-2xl
+                border
+                border-slate-200
+                bg-slate-50
+                p-5
+                space-y-4
+              "
+            >
+              <h3 className="font-bold text-slate-800">Mock {mock.number}</h3>
+
+              <div className="grid grid-cols-2 gap-3">
+                {/* WRITTEN */}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">
+                    Written
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                    name={mock.written}
+                    value={formData[mock.written as keyof FormData] as string}
+                    onChange={handleChange}
+                    placeholder="0 - 10"
+                    className="
+                      text-slate-800
+                      w-full
+                      h-11
+                      px-3
+                      rounded-xl
+                      border
+                      border-slate-200
+                      bg-white
+                      text-sm
+                      focus:border-cyan-500
+                      focus:ring-2
+                      focus:ring-cyan-100
+                      outline-none
+                    "
+                  />
+                </div>
+
+                {/* ORAL */}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-2">
+                    Oral
+                  </label>
+
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                    name={mock.oral}
+                    value={formData[mock.oral as keyof FormData] as string}
+                    onChange={handleChange}
+                    placeholder="0 - 10"
+                    className="
+                      text-slate-800
+                      w-full
+                      h-11
+                      px-3
+                      rounded-xl
+                      border
+                      border-slate-200
+                      bg-white
+                      text-sm
+                      focus:border-cyan-500
+                      focus:ring-2
+                      focus:ring-cyan-100
+                      outline-none
+                    "
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

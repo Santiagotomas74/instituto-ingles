@@ -49,6 +49,18 @@ type FormData = {
 
   behaviour_final: string;
   observaciones_final: string;
+
+  mock1_written: string;
+  mock1_oral: string;
+
+  mock2_written: string;
+  mock2_oral: string;
+
+  mock3_written: string;
+  mock3_oral: string;
+
+  mock4_written: string;
+  mock4_oral: string;
 };
 
 const initialForm: FormData = {
@@ -77,6 +89,17 @@ const initialForm: FormData = {
 
   behaviour_final: "",
   observaciones_final: "",
+  mock1_written: "",
+  mock1_oral: "",
+
+  mock2_written: "",
+  mock2_oral: "",
+
+  mock3_written: "",
+  mock3_oral: "",
+
+  mock4_written: "",
+  mock4_oral: "",
 };
 
 export default function CreateBoletinForm() {
@@ -660,6 +683,116 @@ export default function CreateBoletinForm() {
                 </span>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* EXÁMENES MOCK */}
+        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="border-b bg-slate-50 px-6 py-5 flex items-center gap-3">
+            <GraduationCap className="text-cyan-600" />
+
+            <div>
+              <h2 className="font-bold text-slate-900">Exámenes Mock</h2>
+
+              <p className="text-sm text-slate-500">
+                Registra las notas escritas y orales de cada examen Mock.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-6 space-y-6">
+            {([1, 2, 3, 4] as const).map((mock) => {
+              const writtenField = `mock${mock}_written` as keyof FormData;
+
+              const oralField = `mock${mock}_oral` as keyof FormData;
+
+              return (
+                <div
+                  key={mock}
+                  className="rounded-2xl border border-slate-200 overflow-hidden"
+                >
+                  {/* Título del Mock */}
+                  <div className="bg-slate-50 border-b border-slate-200 px-5 py-4">
+                    <h3 className="font-bold text-slate-800">Mock {mock}</h3>
+
+                    <p className="text-xs text-slate-500 mt-1">
+                      Calificaciones del examen escrito y oral.
+                    </p>
+                  </div>
+
+                  {/* Notas */}
+                  <div className="p-5 grid sm:grid-cols-2 gap-5">
+                    <div>
+                      <label
+                        htmlFor={`mock${mock}_written`}
+                        className="block text-sm font-semibold text-slate-700 mb-2"
+                      >
+                        Nota escrita
+                      </label>
+
+                      <input
+                        id={`mock${mock}_written`}
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="0.01"
+                        value={form[writtenField] as string}
+                        onChange={(e) =>
+                          updateField(writtenField, e.target.value)
+                        }
+                        placeholder="0 - 10"
+                        className="
+                          w-full
+                          h-12
+                          rounded-xl
+                          border
+                          border-slate-300
+                          px-4
+                          text-gray-600
+                          outline-none
+                          focus:border-cyan-500
+                          focus:ring-2
+                          focus:ring-cyan-100
+                        "
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`mock${mock}_oral`}
+                        className="block text-sm font-semibold text-slate-700 mb-2"
+                      >
+                        Nota oral
+                      </label>
+
+                      <input
+                        id={`mock${mock}_oral`}
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="0.01"
+                        value={form[oralField] as string}
+                        onChange={(e) => updateField(oralField, e.target.value)}
+                        placeholder="0 - 10"
+                        className="
+                          w-full
+                          h-12
+                          rounded-xl
+                          border
+                          border-slate-300
+                          px-4
+                          text-gray-600
+                          outline-none
+                          focus:border-cyan-500
+                          focus:ring-2
+                          focus:ring-cyan-100
+                        "
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 

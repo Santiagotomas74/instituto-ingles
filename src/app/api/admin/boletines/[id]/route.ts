@@ -147,6 +147,23 @@ export async function GET(request: Request, { params }: Context) {
         b.average_exam_final,
         b.observacion_final,
 
+        
+
+        /*
+        =================================================
+        EXÁMENES MOCK
+        =================================================
+        */
+
+        b.mock1_written,
+        b.mock1_oral,
+        b.mock2_written,
+        b.mock2_oral,
+        b.mock3_written,
+        b.mock3_oral,
+        b.mock4_written,
+        b.mock4_oral,
+
         /*
         =================================================
         FECHAS

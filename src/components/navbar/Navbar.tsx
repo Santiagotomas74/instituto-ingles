@@ -214,7 +214,7 @@ export default function MobileNavbar() {
                     href="/boletin"
                     icon={<GraduationCap className="h-5 w-5" />}
                     title="Boletín de notas"
-                    description="Accedé a tus calificaciones y progreso académico"
+                    description="Accedé a tus calificaciones"
                   />
 
                   <DropdownIconItem

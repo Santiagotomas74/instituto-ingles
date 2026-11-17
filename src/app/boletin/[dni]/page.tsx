@@ -4,6 +4,7 @@ import {
   User,
   BookOpen,
   ClipboardCheck,
+  ClipboardList,
   ArrowLeft,
   Building2,
   Lock,
@@ -123,7 +124,19 @@ export default async function StudentBoletinPage({ params }: Props) {
     (value) =>
       value !== null && value !== undefined && String(value).trim() !== "",
   );
-
+  const tieneNotasMock = [
+    boletin.mock1_written,
+    boletin.mock1_oral,
+    boletin.mock2_written,
+    boletin.mock2_oral,
+    boletin.mock3_written,
+    boletin.mock3_oral,
+    boletin.mock4_written,
+    boletin.mock4_oral,
+  ].some(
+    (value) =>
+      value !== null && value !== undefined && String(value).trim() !== "",
+  );
   return (
     <>
       <Navbar />
@@ -364,6 +377,140 @@ export default async function StudentBoletinPage({ params }: Props) {
                 )}
               </section>
             )}
+            {/* =====================================================
+    EXÁMENES MOCK
+===================================================== */}
+
+            {tieneNotasMock && (
+              <section className="mt-14">
+                {/* HEADER */}
+                <div className="flex items-center gap-3 mb-6">
+                  <div
+                    className="
+          w-12
+          h-12
+          rounded-2xl
+          bg-cyan-100
+          text-cyan-700
+          flex
+          items-center
+          justify-center
+        "
+                  >
+                    <ClipboardList className="w-6 h-6" />
+                  </div>
+
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">
+                      Exámenes Mock
+                    </h2>
+
+                    <p className="text-gray-500">
+                      Calificaciones de los exámenes de práctica del alumno.
+                    </p>
+                  </div>
+                </div>
+
+                {/* MOCK CARDS */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                  {[
+                    {
+                      number: 1,
+                      written: boletin.mock1_written,
+                      oral: boletin.mock1_oral,
+                    },
+                    {
+                      number: 2,
+                      written: boletin.mock2_written,
+                      oral: boletin.mock2_oral,
+                    },
+                    {
+                      number: 3,
+                      written: boletin.mock3_written,
+                      oral: boletin.mock3_oral,
+                    },
+                    {
+                      number: 4,
+                      written: boletin.mock4_written,
+                      oral: boletin.mock4_oral,
+                    },
+                  ].map((mock) => (
+                    <div
+                      key={mock.number}
+                      className="
+            bg-white
+            border
+            border-cyan-100
+            rounded-3xl
+            shadow-lg
+            overflow-hidden
+          "
+                    >
+                      {/* HEADER CARD */}
+                      <div
+                        className="
+              bg-gradient-to-br
+              from-cyan-600
+              to-blue-600
+              text-white
+              px-6
+              py-5
+            "
+                      >
+                        <p className="text-cyan-100 text-sm font-medium">
+                          Examen de práctica
+                        </p>
+
+                        <h3 className="text-2xl font-bold mt-1">
+                          Mock {mock.number}
+                        </h3>
+                      </div>
+
+                      {/* GRADES */}
+                      <div className="p-5 space-y-4">
+                        {/* WRITTEN */}
+                        <div
+                          className="
+                bg-cyan-50
+                border
+                border-cyan-100
+                rounded-2xl
+                p-4
+              "
+                        >
+                          <p className="text-sm text-cyan-700 font-medium">
+                            Written Exam
+                          </p>
+
+                          <p className="text-3xl font-bold text-gray-900 mt-2">
+                            {mock.written ?? "—"}
+                          </p>
+                        </div>
+
+                        {/* ORAL */}
+                        <div
+                          className="
+                bg-blue-50
+                border
+                border-blue-100
+                rounded-2xl
+                p-4
+              "
+                        >
+                          <p className="text-sm text-blue-700 font-medium">
+                            Oral Exam
+                          </p>
+
+                          <p className="text-3xl font-bold text-gray-900 mt-2">
+                            {mock.oral ?? "—"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Grades */}
             <section className="mt-14">
@@ -531,11 +678,15 @@ export default async function StudentBoletinPage({ params }: Props) {
             <section className="mt-16">
               <div
                 className="
-                grid
-                md:grid-cols-2
-                gap-10
-                bg-gray-50
-              "
+      grid
+      grid-cols-1
+      md:grid-cols-2
+      gap-10
+      bg-gray-50
+      px-6
+      py-8
+      items-end
+    "
               >
                 <SignatureCard
                   title="Firma del profesor"
@@ -677,27 +828,30 @@ function ObservationCard({ title, value }: { title: string; value: string }) {
     </div>
   );
 }
-
 function SignatureCard({ title, image }: { title: string; image: string }) {
   return (
-    <div
-      className="
-        border-b
-        border-gray-200
-        text-center
-      "
-    >
-      <img
-        src={image}
-        alt={title}
-        className="
-          h-100
-          object-contain
-          mx-auto
-        "
-      />
+    <div className="w-full text-center">
+      {/* Área de la firma */}
+      <div className="h-44 flex items-center justify-center">
+        {image ? (
+          <img
+            src={image}
+            alt={title}
+            className="
+              max-h-full
+              max-w-full
+              object-contain
+            "
+          />
+        ) : (
+          <div className="h-full w-full" />
+        )}
+      </div>
 
-      <p className="mt-[-6rem] text-gray-700 font-medium">{title}</p>
+      {/* Línea y título */}
+      <div className="border-t border-gray-400 pt-2">
+        <p className="text-sm font-medium text-gray-700">{title}</p>
+      </div>
     </div>
   );
 }
