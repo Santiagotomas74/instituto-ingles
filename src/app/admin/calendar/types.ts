@@ -8,6 +8,7 @@ export interface CalendarEvent {
   fecha: string;
 
   hora: string;
+  horas_indefinidas: boolean;
 
   tipo: "clase" | "examen" | "evento" | "reunion";
 
