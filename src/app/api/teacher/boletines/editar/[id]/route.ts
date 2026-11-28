@@ -44,11 +44,18 @@ export async function GET(
       );
     }
 
+    /*
+    =====================================================
+    OBTENER BOLETÍN
+    =====================================================
+    */
+
     const result = await query(
       `
       SELECT
         id,
         teacher_id,
+        student_id,
         dni,
         estudiante_nombre,
         estudiante_apellido,
@@ -57,6 +64,7 @@ export async function GET(
 
         anio,
         nivel,
+        classroom,
         es_mayor_edad,
 
         nota_1,
@@ -113,9 +121,45 @@ export async function GET(
       );
     }
 
+    const boletin = result.rows[0];
+
+    /*
+    =====================================================
+    OBTENER AULAS DEL ALUMNO CON ESTE PROFESOR
+    =====================================================
+    */
+
+    const classroomsResult = await query(
+      `
+      SELECT
+        c.id,
+        c.nombre
+
+      FROM classrooms c
+
+      INNER JOIN classroom_students cs
+        ON cs.classroom_id = c.id
+
+      WHERE c.profesor_id = $1
+        AND cs.student_id = $2
+
+      ORDER BY c.nombre ASC
+      `,
+      [teacherId, boletin.student_id],
+    );
+
+    /*
+    =====================================================
+    RESPUESTA
+    =====================================================
+    */
+
     return NextResponse.json({
       success: true,
-      boletin: result.rows[0],
+      boletin: {
+        ...boletin,
+        classrooms: classroomsResult.rows,
+      },
     });
   } catch (error) {
     console.error("Error obteniendo boletín:", error);
@@ -176,6 +220,7 @@ export async function PATCH(request: Request, { params }: Params) {
     const {
       anio,
       nivel,
+      classroom,
       es_mayor_edad,
 
       nota_1,
@@ -217,11 +262,11 @@ export async function PATCH(request: Request, { params }: Params) {
 
     const boletinResult = await query(
       `
-      SELECT id
-      FROM boletines
-      WHERE id = $1
-        AND teacher_id = $2
-      LIMIT 1
+    SELECT id, dni, classroom
+FROM boletines
+WHERE id = $1
+  AND teacher_id = $2
+LIMIT 1
       `,
       [boletinId, teacherId],
     );
@@ -238,6 +283,51 @@ export async function PATCH(request: Request, { params }: Params) {
 
     /*
     =====================================
+    VALIDAR AULA
+    =====================================
+    */
+
+    if (typeof classroom !== "string" || !classroom.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "El aula es obligatoria",
+        },
+        { status: 400 },
+      );
+    }
+
+    const classroomNombre = classroom.trim();
+    /*
+=====================================
+VALIDAR AULA DUPLICADA
+=====================================
+*/
+
+    const duplicateResult = await query(
+      `
+  SELECT id
+  FROM boletines
+  WHERE dni = $1
+    AND classroom = $2
+    AND id <> $3
+  LIMIT 1
+  `,
+      [boletinResult.rows[0].dni, classroomNombre, boletinId],
+    );
+
+    if (duplicateResult.rows.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "El alumno ya tiene un boletín creado para esta aula",
+        },
+        { status: 409 },
+      );
+    }
+
+    /*
+    =====================================
     ACTUALIZAR
     =====================================
     */
@@ -248,48 +338,50 @@ export async function PATCH(request: Request, { params }: Params) {
       SET
         anio = $1,
         nivel = $2,
-        es_mayor_edad = $3,
+        classroom = $3,
+        es_mayor_edad = $4,
 
-        nota_1 = $4,
-        nota_2 = $5,
-        nota_3 = $6,
-        promedio = $7,
+        nota_1 = $5,
+        nota_2 = $6,
+        nota_3 = $7,
+        promedio = $8,
 
         -- EXÁMENES MOCK
-        mock1_written = $8,
-        mock1_oral = $9,
-        mock2_written = $10,
-        mock2_oral = $11,
-        mock3_written = $12,
-        mock3_oral = $13,
-        mock4_written = $14,
-        mock4_oral = $15,
+        mock1_written = $9,
+        mock1_oral = $10,
+        mock2_written = $11,
+        mock2_oral = $12,
+        mock3_written = $13,
+        mock3_oral = $14,
+        mock4_written = $15,
+        mock4_oral = $16,
 
-        behaviour_1 = $16,
-        behaviour_2 = $17,
-        behaviour_3 = $18,
+        behaviour_1 = $17,
+        behaviour_2 = $18,
+        behaviour_3 = $19,
 
-        ausentes = $19,
-        ausentes_2 = $20,
-        ausentes_3 = $21,
+        ausentes = $20,
+        ausentes_2 = $21,
+        ausentes_3 = $22,
 
-        observaciones_1 = $22,
-        observaciones_2 = $23,
-        observaciones_3 = $24,
+        observaciones_1 = $23,
+        observaciones_2 = $24,
+        observaciones_3 = $25,
 
-        behaviour_final = $25,
-        observaciones_final = $26,
+        behaviour_final = $26,
+        observaciones_final = $27,
 
         updated_at = NOW()
 
-      WHERE id = $27
-        AND teacher_id = $28
+      WHERE id = $28
+        AND teacher_id = $29
 
       RETURNING *
       `,
       [
         anio,
         nivel,
+        classroomNombre,
         es_mayor_edad,
 
         nota_1,

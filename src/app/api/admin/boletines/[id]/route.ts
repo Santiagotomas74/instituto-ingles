@@ -82,6 +82,7 @@ export async function GET(request: Request, { params }: Context) {
 
         b.anio,
         b.nivel,
+        b.classroom,
         b.es_mayor_edad,
 
         /*

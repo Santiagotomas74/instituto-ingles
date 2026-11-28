@@ -9,6 +9,7 @@ import {
   Building2,
   Lock,
   FileText,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -20,28 +21,34 @@ type Props = {
   params: Promise<{
     dni: string;
   }>;
+  searchParams: Promise<{
+    id?: string;
+  }>;
 };
 
-export default async function StudentBoletinPage({ params }: Props) {
+export default async function StudentBoletinPage({
+  params,
+  searchParams,
+}: Props) {
   const { dni } = await params;
+  const { id: selectedId } = await searchParams;
+
   const res = await fetch(`${process.env.BACKEND_URL}/api/boletines/${dni}`, {
     cache: "no-store",
   });
+
   const data = await res.json();
-  console.log(data);
 
   if (!data.success) {
     return (
       <>
         <Navbar />
-        <main className="min-h-[80vh] bg-gradient-to-br from-slate-100 via-white to-blue-50 flex items-center justify-center px-4 py-16">
+        <main className="min-h-[80vh] bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-950 flex items-center justify-center px-4 py-16">
           <div className="max-w-md w-full bg-white rounded-3xl border border-gray-200 shadow-xl p-8 text-center relative overflow-hidden">
-            {/* Acentos de fondo */}
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-blue-100 rounded-full blur-2xl opacity-60" />
             <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-cyan-100 rounded-full blur-2xl opacity-60" />
 
             <div className="relative z-10">
-              {/* Ícono destacado */}
               <div className="w-16 h-16 bg-amber-50 border border-amber-200 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
                 <Lock className="w-8 h-8" />
               </div>
@@ -61,7 +68,6 @@ export default async function StudentBoletinPage({ params }: Props) {
                 coordinación.
               </p>
 
-              {/* Cuadro informativo */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left text-xs text-slate-600 mb-8 flex items-start gap-3">
                 <Building2 className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
                 <span>
@@ -70,7 +76,6 @@ export default async function StudentBoletinPage({ params }: Props) {
                 </span>
               </div>
 
-              {/* Botón de retorno */}
               <Link
                 href="/"
                 className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold transition-all shadow-md shadow-blue-200"
@@ -86,7 +91,145 @@ export default async function StudentBoletinPage({ params }: Props) {
     );
   }
 
-  const boletin = data.boletin;
+  // Todos los boletines habilitados del estudiante
+  const boletines = data.boletines ?? (data.boletin ? [data.boletin] : []);
+
+  // Si tiene varios boletines y todavía no seleccionó uno,
+  // mostramos la lista para elegir.
+  if (boletines.length > 1 && !selectedId) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-blue-50 px-4 py-12 md:py-20">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10">
+              <div className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center mx-auto mb-5">
+                <FileText className="w-8 h-8" />
+              </div>
+
+              <p className="text-sm uppercase tracking-[3px] font-semibold text-blue-600">
+                Instituto de Inglés I.N.K
+              </p>
+
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3">
+                Mis boletines académicos
+              </h1>
+
+              <p className="text-gray-500 mt-3">
+                Encontramos {boletines.length} boletines asociados a tu DNI.
+                Seleccioná cuál querés consultar.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {boletines.map((item: any) => (
+                <div
+                  key={item.id}
+                  className="bg-white border border-gray-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:border-blue-300 transition-all"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                      <GraduationCap className="w-6 h-6" />
+                    </div>
+
+                    <span className="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 rounded-full px-3 py-1">
+                      Boletín académico
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl font-bold text-gray-900 mt-5">
+                    {item.nivel || "Curso sin especificar"}
+                  </h2>
+
+                  <div className="mt-4 space-y-3 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-blue-500" />
+                      <span>Año: {item.anio || "No especificado"}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-blue-500" />
+                      <span>Aula: {item.classroom || "Sin aula"}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-blue-500" />
+                      <span>
+                        Profesor:{" "}
+                        {`${item.teacher_nombre ?? item.profesor_nombre ?? ""} ${
+                          item.teacher_apellido ?? item.profesor_apellido ?? ""
+                        }`.trim() || "No asignado"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/boletin/${dni}?id=${encodeURIComponent(item.id)}`}
+                    className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
+                  >
+                    <Eye className="w-5 h-5" />
+                    Ver boletín
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-center mt-10">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Volver al inicio
+              </Link>
+            </div>
+          </div>
+        </main>
+
+        <Footer />
+      </>
+    );
+  }
+
+  // Si tiene uno solo, lo mostramos directamente.
+  // Si tiene varios, buscamos el que seleccionó.
+  const boletin =
+    boletines.length === 1
+      ? boletines[0]
+      : boletines.find((item: any) => String(item.id) === selectedId);
+
+  // Si el ID seleccionado no pertenece a sus boletines,
+  // no mostramos información de otro boletín.
+  if (!boletin) {
+    return (
+      <>
+        <Navbar />
+
+        <main className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center bg-slate-50">
+          <Lock className="w-12 h-12 text-amber-500 mb-4" />
+
+          <h1 className="text-2xl font-bold text-gray-900">
+            Boletín no encontrado
+          </h1>
+
+          <p className="text-gray-500 mt-2">
+            El boletín seleccionado no está disponible para este DNI.
+          </p>
+
+          <Link
+            href={`/boletin/${dni}`}
+            className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
+          >
+            <ArrowLeft size={18} />
+            Volver a mis boletines
+          </Link>
+        </main>
+
+        <Footer />
+      </>
+    );
+  }
 
   const fechaExamenRaw = boletin.fecha_exam_final;
 
@@ -236,6 +379,15 @@ export default async function StudentBoletinPage({ params }: Props) {
 
           {/* Body */}
           <div className="p-8 md:p-12">
+            {boletines.length > 1 && (
+              <Link
+                href={`/boletin/${dni}`}
+                className="mb-8 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 font-medium text-sm hover:bg-blue-100 transition-colors"
+              >
+                <ArrowLeft size={17} />
+                Volver a mis boletines
+              </Link>
+            )}
             {/* Student Info */}
             <section>
               <div className="flex items-center gap-3 mb-6">
@@ -278,6 +430,10 @@ export default async function StudentBoletinPage({ params }: Props) {
                 />
 
                 {/* <InfoCard title="DNI" value={String(boletin.dni)} /> */}
+                <InfoCard
+                  title="Aula"
+                  value={boletin.classroom || "Sin aula"}
+                />
 
                 <InfoCard title="Level" value={boletin.nivel} />
 

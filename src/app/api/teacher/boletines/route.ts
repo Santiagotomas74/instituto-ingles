@@ -140,6 +140,15 @@ POST /api/teacher/boletines
 ====================================================
 */
 
+/*
+====================================================
+POST
+CREAR BOLETÍN
+
+POST /api/teacher/boletines
+====================================================
+*/
+
 export async function POST(request: Request) {
   try {
     /*
@@ -173,6 +182,7 @@ export async function POST(request: Request) {
     const {
       student_id,
       dni,
+      classroom,
 
       anio,
       nivel,
@@ -237,6 +247,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!classroom || typeof classroom !== "string" || !classroom.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "El aula es obligatoria",
+        },
+        { status: 400 },
+      );
+    }
+
     /*
     ====================================================
     BUSCAR ALUMNO
@@ -274,6 +294,49 @@ export async function POST(request: Request) {
     const estudianteNombre = student.nombre;
     const estudianteApellido = student.apellido;
     const estudianteDni = Number(student.dni);
+
+    /*
+    ====================================================
+    VERIFICAR AULA DEL ALUMNO Y PROFESOR
+    ====================================================
+
+    Comprobamos que:
+    - El aula exista.
+    - Pertenezca al profesor autenticado.
+    - El alumno esté inscripto en esa aula.
+
+    Además, recuperamos el nombre real del aula
+    desde la base de datos.
+    */
+
+    const classroomResult = await query(
+      `
+      SELECT
+        c.id,
+        c.nombre
+      FROM classrooms c
+      INNER JOIN classroom_students cs
+        ON cs.classroom_id = c.id
+      WHERE c.nombre = $1
+        AND c.profesor_id = $2
+        AND cs.student_id = $3
+      LIMIT 1
+      `,
+      [classroom.trim(), teacherId, student_id],
+    );
+
+    if (classroomResult.rows.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "El aula seleccionada no corresponde al alumno o al profesor",
+        },
+        { status: 403 },
+      );
+    }
+
+    const classroomNombre = classroomResult.rows[0].nombre;
 
     /*
     ====================================================
@@ -319,8 +382,13 @@ export async function POST(request: Request) {
 
     /*
     ====================================================
-    VERIFICAR SI YA EXISTE BOLETÍN
+    VERIFICAR BOLETÍN EXISTENTE
     ====================================================
+
+    Permitimos que un alumno tenga varios boletines
+    siempre que correspondan a aulas diferentes.
+
+    Evitamos duplicados del mismo alumno y aula.
     */
 
     const existing = await query(
@@ -328,16 +396,17 @@ export async function POST(request: Request) {
       SELECT id
       FROM boletines
       WHERE dni = $1
+        AND classroom = $2
       LIMIT 1
       `,
-      [estudianteDni],
+      [estudianteDni, classroomNombre],
     );
 
     if (existing.rows.length > 0) {
       return NextResponse.json(
         {
           success: false,
-          message: "El estudiante ya tiene un boletín creado",
+          message: "El alumno ya tiene un boletín creado para esta aula",
           boletinId: existing.rows[0].id,
         },
         { status: 409 },
@@ -399,7 +468,7 @@ export async function POST(request: Request) {
     */
 
     const notas = [nota1, nota2, nota3].filter(
-      (nota): nota is number => nota !== null && !Number.isNaN(nota),
+      (nota): nota is number => nota !== null,
     );
 
     const promedio =
@@ -414,8 +483,7 @@ export async function POST(request: Request) {
     */
 
     const ausencias = [ausentes1, ausentes2, ausentes3].filter(
-      (ausencia): ausencia is number =>
-        ausencia !== null && !Number.isNaN(ausencia),
+      (ausencia): ausencia is number => ausencia !== null,
     );
 
     const ausentesPromedio =
@@ -485,6 +553,8 @@ export async function POST(request: Request) {
         student_id,
         teacher_id,
 
+        classroom,
+
         created_at,
         updated_at
       )
@@ -502,6 +572,7 @@ export async function POST(request: Request) {
         $31, $32,
         $33, $34,
         $35, $36,
+        $37,
         NOW(), NOW()
       )
       RETURNING *
@@ -566,6 +637,9 @@ export async function POST(request: Request) {
         // RELACIONES
         student_id,
         teacherId,
+
+        // AULA
+        classroomNombre,
       ],
     );
 
@@ -595,12 +669,3 @@ export async function POST(request: Request) {
     );
   }
 }
-
-/*
-====================================================
-PATCH
-ACTUALIZAR BOLETÍN
-
-PATCH /api/teacher/boletines?id=ID
-====================================================
-*/

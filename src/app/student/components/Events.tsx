@@ -157,7 +157,7 @@ export default function Events({ classroomId }: Props) {
       <div className="bg-white rounded-3xl shadow p-10 text-center">
         <CalendarPlus size={48} className="mx-auto text-slate-300" />
 
-        <h3 className="mt-4 text-xl font-semibold">
+        <h3 className="mt-4 text-xl text-black font-semibold">
           {t("events.empty_title")}
         </h3>
 

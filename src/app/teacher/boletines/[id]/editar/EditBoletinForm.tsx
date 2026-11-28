@@ -14,6 +14,7 @@ import {
   BookOpen,
   ClipboardList,
   CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 /*
@@ -21,10 +22,15 @@ import {
 TIPO BOLETÍN
 =====================================================
 */
+type Classroom = {
+  id: string;
+  nombre: string;
+};
 
 export type Boletin = {
   id: string;
 
+  classrooms: Classroom[];
   teacher_id: string;
 
   dni: number;
@@ -42,6 +48,7 @@ export type Boletin = {
   anio: number | null;
 
   nivel: string | null;
+  classroom: string | null;
 
   es_mayor_edad: boolean | null;
 
@@ -128,6 +135,7 @@ TIPO FORM DATA
 type FormData = {
   anio: string;
   nivel: string;
+  classroom: string;
   es_mayor_edad: boolean;
 
   nota_1: string;
@@ -191,6 +199,7 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
     anio: boletin.anio?.toString() ?? "",
 
     nivel: boletin.nivel ?? "",
+    classroom: boletin.classroom ?? "",
 
     es_mayor_edad: boletin.es_mayor_edad ?? false,
 
@@ -361,6 +370,8 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
         anio: formData.anio === "" ? null : Number(formData.anio),
 
         nivel: formData.nivel.trim() === "" ? null : formData.nivel.trim(),
+        classroom:
+          formData.classroom.trim() === "" ? null : formData.classroom.trim(),
 
         es_mayor_edad: formData.es_mayor_edad,
 
@@ -579,43 +590,84 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
       </div>
 
       {/* =================================================
-          MENSAJES
-      ================================================= */}
+    MODAL DE ERROR
+================================================= */}
 
       {errorMsg && (
-        <div
-          className="
-            p-4
-            rounded-2xl
-            bg-red-50
-            border
-            border-red-200
-            text-red-600
-            text-sm
-          "
-        >
-          {errorMsg}
+        <div className="fixed inset-0 z-[60] h-full flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-red-200 bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
+            {/* Línea superior */}
+            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-500 to-orange-500" />
+
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                  <AlertCircle size={32} />
+                </div>
+
+                <div className="pt-1">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    No se pudo actualizar el boletín
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {errorMsg}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setErrorMsg("")}
+                  className="w-full sm:w-auto rounded-xl bg-red-600 px-8 py-3 text-sm font-bold text-white transition hover:bg-red-700 active:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                >
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      {successMsg && (
-        <div
-          className="
-            p-4
-            rounded-2xl
-            bg-green-50
-            border
-            border-green-200
-            text-green-700
-            text-sm
-            flex
-            items-center
-            gap-2
-          "
-        >
-          <CheckCircle2 size={18} />
+      {/* =================================================
+    MODAL DE ÉXITO
+================================================= */}
 
-          {successMsg}
+      {successMsg && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-4 duration-300">
+            {/* Línea superior */}
+            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 to-cyan-500" />
+
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                  <CheckCircle2 size={32} />
+                </div>
+
+                <div className="pt-1">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    ¡Operación exitosa!
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {successMsg}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-8 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSuccessMsg("")}
+                  className="w-full sm:w-auto rounded-xl bg-emerald-600 px-8 py-3 text-sm font-bold text-white transition hover:bg-emerald-700 active:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                >
+                  Aceptar
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -776,6 +828,43 @@ export default function EditBoletinForm({ boletin }: { boletin: Boletin }) {
                 outline-none
               "
             />
+          </div>
+          {/* AULA */}
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              Aula
+            </label>
+
+            <select
+              name="classroom"
+              value={formData.classroom}
+              onChange={handleChange}
+              required
+              className="
+      text-slate-800
+      w-full
+      h-11
+      px-3
+      rounded-xl
+      border
+      border-slate-200
+      bg-white
+      text-sm
+      focus:border-cyan-500
+      focus:ring-2
+      focus:ring-cyan-100
+      outline-none
+    "
+            >
+              <option value="">Seleccionar aula</option>
+
+              {boletin.classrooms.map((classroom) => (
+                <option key={classroom.id} value={classroom.nombre}>
+                  {classroom.nombre}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* MAYOR DE EDAD */}

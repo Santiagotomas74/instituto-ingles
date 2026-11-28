@@ -4,6 +4,7 @@ import Sidebar from "../components/Sidebar";
 import Link from "next/link";
 import {
   BookOpen,
+  Building,
   CalendarDays,
   ChevronRight,
   FileText,
@@ -20,6 +21,7 @@ type Boletin = {
   es_mayor_edad: boolean;
   anio: number;
   nivel: string;
+  classroom: string;
   profesor_nombre: string;
   profesor_apellido: string;
   nota_1: number | null;
@@ -246,6 +248,10 @@ export default async function TeacherBoletinesPage() {
                                 <span className="flex items-center gap-1">
                                   <CalendarDays size={14} />
                                   {boletin.anio}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Building className="w-4 h-4" />
+                                  {boletin.classroom}
                                 </span>
                               </div>
                             </div>

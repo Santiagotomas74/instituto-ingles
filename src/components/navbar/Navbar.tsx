@@ -31,7 +31,7 @@ export default function MobileNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur ">
       {/* ==================== NAVBAR PRINCIPAL ==================== */}
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-5 xl:gap-5">
         {/* Logo */}

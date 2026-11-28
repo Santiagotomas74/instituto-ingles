@@ -46,6 +46,7 @@ export async function GET() {
 
         b.anio,
         b.nivel,
+      
         b.es_mayor_edad,
 
         b.nota_1,
@@ -73,6 +74,7 @@ export async function GET() {
 
         b.created_at,
         b.updated_at,
+        b.classroom,
 
         /*
         =================================================

@@ -21,6 +21,7 @@ export type AdminBoletin = {
   teacher_id: string;
 
   dni: number | string | null;
+  classroom: string | null;
 
   estudiante_nombre: string | null;
   estudiante_apellido: string | null;
@@ -358,22 +359,23 @@ export default function AdminBoletinDetail({
 
               <div
                 className="
-                  flex
-                  flex-wrap
-                  items-center
-                  gap-x-5
-                  gap-y-2
-                  mt-2
-                  text-sm
-                  text-slate-500
-                "
+    flex
+    flex-wrap
+    items-center
+    gap-x-5
+    gap-y-2
+    mt-2
+    text-sm
+    gap-1.5
+    text-slate-500
+  "
               >
                 <span className="flex items-center gap-1.5">
                   <span className="font-medium text-slate-600">DNI:</span>
                   {boletin.dni || "-"}
                 </span>
 
-                <span className="flex items-center gap-1.5 ">
+                <span className="flex items-center gap-1.5">
                   <BookOpen size={15} />
                   {boletin.nivel || "-"}
                 </span>
@@ -381,6 +383,11 @@ export default function AdminBoletinDetail({
                 <span className="flex items-center gap-1.5">
                   <CalendarDays size={15} />
                   Año {boletin.anio || "-"}
+                </span>
+
+                <span className="flex items-center gap-1.5 text-indigo-600 font-medium">
+                  <GraduationCap size={15} />
+                  Aula: {boletin.classroom || "Sin aula"}
                 </span>
 
                 <span>

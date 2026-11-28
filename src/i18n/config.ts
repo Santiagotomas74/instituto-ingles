@@ -145,6 +145,7 @@ const resources = {
         },
       },
       questions: {
+        loading: "Cargando consultas...",
         title: "Consultas generales",
 
         description:
@@ -568,6 +569,7 @@ const resources = {
         },
       },
       questions: {
+        loading: "Loading questions...",
         title: "General Questions",
 
         description:

@@ -17,7 +17,7 @@ import {
   Loader2,
   PenLine,
 } from "lucide-react";
-import FirmaAdmin from "./FirmaAdmin"; // Ajustá la ruta
+import FirmaAdmin from "./FirmaAdmin";
 
 export type AdminProfileData = {
   id: string;
@@ -44,6 +44,7 @@ export type AdminBoletin = {
   profesor_nombre: string | null;
   profesor_apellido: string | null;
   anio: number | null;
+  classroom: string | null;
   nivel: string | null;
   es_mayor_edad: boolean | null;
   nota_1: number | null;
@@ -69,7 +70,7 @@ export type AdminBoletin = {
   teacher_apellido: string | null;
   teacher_email: string | null;
   teacher_firma_url: string | null;
-  confirmaciones?: ConfirmacionBoletin[]; // <-- Agregado
+  confirmaciones?: ConfirmacionBoletin[];
 };
 
 type Props = {
@@ -86,10 +87,12 @@ export default function AdminBoletines({ boletines, admin }: Props) {
 
   const filteredBoletines = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
-    if (!normalizedSearch) {
-      return boletines;
-    }
+
+    if (!normalizedSearch) return boletines;
+
     return boletines.filter((boletin) => {
+      const classroom = String(boletin.classroom ?? "").toLowerCase();
+
       const estudiante = [
         boletin.estudiante_nombre,
         boletin.estudiante_apellido,
@@ -97,6 +100,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
+
       const profesor = [
         boletin.teacher_nombre ?? boletin.profesor_nombre,
         boletin.teacher_apellido ?? boletin.profesor_apellido,
@@ -104,6 +108,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
+
       const dni = String(boletin.dni ?? "").toLowerCase();
       const nivel = String(boletin.nivel ?? "").toLowerCase();
       const anio = String(boletin.anio ?? "").toLowerCase();
@@ -113,13 +118,15 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         profesor.includes(normalizedSearch) ||
         dni.includes(normalizedSearch) ||
         nivel.includes(normalizedSearch) ||
-        anio.includes(normalizedSearch)
+        anio.includes(normalizedSearch) ||
+        classroom.includes(normalizedSearch)
       );
     });
   }, [boletines, search]);
 
   const handleHabilitarBoletin = async (boletinId: string) => {
     if (habilitandoId) return;
+
     setBoletinError("");
     setBoletinSuccess("");
     setHabilitandoId(boletinId);
@@ -129,14 +136,18 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         `/api/admin/boletines/${boletinId}/habilitar`,
         { method: "PATCH" },
       );
+
       const data = await response.json();
+
       if (!response.ok || !data.success) {
         throw new Error(data.message || "No se pudo habilitar el boletín.");
       }
+
       setBoletinSuccess("Boletín habilitado correctamente.");
       router.refresh();
     } catch (error) {
       console.error("Error habilitando boletín:", error);
+
       setBoletinError(
         error instanceof Error
           ? error.message
@@ -149,6 +160,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
 
   const handleDeshabilitarBoletin = async (boletinId: string) => {
     if (habilitandoId) return;
+
     setBoletinError("");
     setBoletinSuccess("");
     setHabilitandoId(boletinId);
@@ -158,14 +170,18 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         `/api/admin/boletines/${boletinId}/deshabilitar`,
         { method: "PATCH" },
       );
+
       const data = await response.json();
+
       if (!response.ok || !data.success) {
         throw new Error(data.message || "No se pudo deshabilitar el boletín.");
       }
+
       setBoletinSuccess("Boletín deshabilitado correctamente.");
       router.refresh();
     } catch (error) {
       console.error("Error deshabilitando boletín:", error);
+
       setBoletinError(
         error instanceof Error
           ? error.message
@@ -188,7 +204,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
 
       <FirmaAdmin admin={admin} />
 
-      {/* Alertas de Éxito y Error */}
+      {/* Alertas de éxito y error */}
       {(boletinError || boletinSuccess) && (
         <div className="flex flex-col gap-3">
           {boletinError && (
@@ -197,6 +213,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                 <AlertCircle size={18} />
                 <span>{boletinError}</span>
               </div>
+
               <button
                 onClick={() => setBoletinError("")}
                 className="hover:text-red-900"
@@ -205,12 +222,14 @@ export default function AdminBoletines({ boletines, admin }: Props) {
               </button>
             </div>
           )}
+
           {boletinSuccess && (
             <div className="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-sm flex items-center justify-between gap-3 shadow-sm">
               <div className="flex items-center gap-3">
                 <CheckCircle2 size={18} />
                 <span>{boletinSuccess}</span>
               </div>
+
               <button
                 onClick={() => setBoletinSuccess("")}
                 className="hover:text-green-900"
@@ -222,16 +241,18 @@ export default function AdminBoletines({ boletines, admin }: Props) {
         </div>
       )}
 
-      {/* Sección de Gestión de Boletines */}
+      {/* Gestión de boletines */}
       <section className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
-        {/* Header de la Tabla y Buscador */}
-        <div className="border-b border-slate-200 bg-slate-50 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Header y buscador */}
+        <div className="border-b border-slate-200 bg-slate-50 px-4 xl:px-6 py-4 xl:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-indigo-100 flex items-center justify-center">
               <FileText size={22} className="text-indigo-600" />
             </div>
+
             <div>
               <h2 className="font-bold text-slate-900">Gestión de Boletines</h2>
+
               <p className="text-sm text-slate-500">
                 {filteredBoletines.length}{" "}
                 {filteredBoletines.length === 1
@@ -246,9 +267,10 @@ export default function AdminBoletines({ boletines, admin }: Props) {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               size={18}
             />
+
             <input
               type="text"
-              placeholder="Buscar por alumno, profesor , nivel..."
+              placeholder="Buscar por alumno, profesor, nivel..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full text-black pl-10 pr-4 h-11 rounded-xl border border-slate-200 bg-white text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
@@ -256,37 +278,44 @@ export default function AdminBoletines({ boletines, admin }: Props) {
           </div>
         </div>
 
-        {/* Tabla de Boletines */}
-        {/* Tabla / Cards de Boletines */}
+        {/* Tabla y cards */}
         <div>
-          {/* =========================
-      DESKTOP - TABLA
-  ========================== */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          {/* DESKTOP - TABLA */}
+          <div className="hidden xl:block overflow-x-auto">
+            <table className="w-full table-fixed text-left border-collapse">
+              {/* Distribución de anchos */}
+              <colgroup>
+                <col className="w-[30%]" />
+                <col className="w-[12%]" />
+                <col className="w-[18%]" />
+                <col className="w-[12%]" />
+                <col className="w-[16%]" />
+                <col className="w-[12%]" />
+              </colgroup>
+
               <thead>
                 <tr className="bg-slate-50/50 border-b border-slate-200">
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Estudiante
                   </th>
 
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Curso
                   </th>
 
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Profesor
                   </th>
 
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Estado
                   </th>
 
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     Firmas
                   </th>
 
-                  <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
+                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
                     Acciones
                   </th>
                 </tr>
@@ -314,27 +343,33 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                         className="hover:bg-slate-50/50 transition-colors"
                       >
                         {/* ESTUDIANTE */}
-                        <td className="px-6 py-4 align-top">
-                          <div className="flex items-center gap-3 min-w-[220px]">
-                            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
-                              <User size={18} className="text-slate-500" />
+                        <td className="px-3 xl:px-4 py-4 align-top">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
+                              <User size={17} className="text-slate-500" />
                             </div>
 
-                            <div className="min-w-0">
-                              <p className="font-medium text-slate-900 truncate">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-sm text-slate-900 truncate">
                                 {alumnoNombreCompleto}
                               </p>
 
-                              <p className="text-xs text-slate-500 mt-0.5">
-                                DNI: {boletin.dni || "N/A"}
-                              </p>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 gap-1.5">
+                                <p className="text-xs text-slate-500 ">
+                                  DNI: {boletin.dni || "N/A"}
+                                </p>
+
+                                <span className="text-xs text-indigo-600 font-medium ">
+                                  Aula: {boletin.classroom || "Sin aula"}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </td>
 
                         {/* CURSO */}
-                        <td className="px-6 py-4 align-top">
-                          <div className="space-y-1 min-w-[130px]">
+                        <td className="px-3 xl:px-4 py-4 align-top">
+                          <div className="space-y-1">
                             <div className="flex items-center gap-1.5 text-sm text-slate-700">
                               <GraduationCap
                                 size={14}
@@ -358,21 +393,24 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                         </td>
 
                         {/* PROFESOR */}
-                        <td className="px-6 py-4 align-top">
-                          <span className="text-sm text-slate-700 font-medium whitespace-nowrap">
+                        <td className="px-3 xl:px-4 py-4 align-top">
+                          <span
+                            className="block text-sm text-slate-700 font-medium truncate"
+                            title={profeNombreCompleto}
+                          >
                             {profeNombreCompleto}
                           </span>
                         </td>
 
                         {/* ESTADO */}
-                        <td className="px-6 py-4 align-top">
+                        <td className="px-3 xl:px-4 py-4 align-top">
                           {boletin.habilitado ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                               Habilitado
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                               Oculto
                             </span>
@@ -380,12 +418,12 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                         </td>
 
                         {/* FIRMAS */}
-                        <td className="px-6 py-4 align-top">
+                        <td className="px-3 xl:px-4 py-4 align-top">
                           {boletin.confirmaciones &&
                           boletin.confirmaciones.length > 0 ? (
-                            <div className="space-y-2 min-w-[150px]">
-                              <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
-                                <CheckCircle2 size={14} />
+                            <div className="space-y-2">
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
+                                <CheckCircle2 size={13} />
                                 {boletin.confirmaciones.length}{" "}
                                 {boletin.confirmaciones.length === 1
                                   ? "Firma"
@@ -395,7 +433,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                               <div className="flex flex-col gap-2 mt-1">
                                 {boletin.confirmaciones.map((conf) => (
                                   <div key={conf.id} className="text-xs">
-                                    <p className="font-medium text-slate-700">
+                                    <p className="font-medium text-slate-700 truncate">
                                       {conf.nombre} {conf.apellido}
                                     </p>
 
@@ -417,19 +455,19 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                               </div>
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-50 text-slate-500 text-xs font-medium border border-slate-200 whitespace-nowrap">
-                              <PenLine size={14} />
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 text-slate-500 text-xs font-medium border border-slate-200 whitespace-nowrap">
+                              <PenLine size={13} />
                               Sin firmar
                             </span>
                           )}
                         </td>
 
                         {/* ACCIONES */}
-                        <td className="px-6 py-4 align-top">
-                          <div className="flex items-center justify-end gap-2">
+                        <td className="px-3 xl:px-4 py-4 align-top">
+                          <div className="flex items-center justify-end gap-1">
                             <Link
                               href={`/admin/boletines/${boletin.id}`}
-                              className="p-2.5 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-xl transition-colors"
+                              className="p-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-xl transition-colors"
                               title="Ver detalles"
                             >
                               <Eye size={18} />
@@ -441,14 +479,11 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                                   handleDeshabilitarBoletin(boletin.id)
                                 }
                                 disabled={habilitandoId !== null}
-                                className="p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
+                                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
                                 title="Deshabilitar (ocultar)"
                               >
                                 {habilitandoId === boletin.id ? (
-                                  <Loader2
-                                    size={18}
-                                    className="animate-spin text-slate-400"
-                                  />
+                                  <Loader2 size={18} className="animate-spin" />
                                 ) : (
                                   <XCircle size={18} />
                                 )}
@@ -459,14 +494,11 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                                   handleHabilitarBoletin(boletin.id)
                                 }
                                 disabled={habilitandoId !== null}
-                                className="p-2.5 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-xl transition-colors disabled:opacity-50"
+                                className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-xl transition-colors disabled:opacity-50"
                                 title="Habilitar (publicar)"
                               >
                                 {habilitandoId === boletin.id ? (
-                                  <Loader2
-                                    size={18}
-                                    className="animate-spin text-slate-400"
-                                  />
+                                  <Loader2 size={18} className="animate-spin" />
                                 ) : (
                                   <CheckCircle2 size={18} />
                                 )}
@@ -500,10 +532,8 @@ export default function AdminBoletines({ boletines, admin }: Props) {
             </table>
           </div>
 
-          {/* =========================
-      MOBILE - CARDS
-  ========================== */}
-          <div className="md:hidden">
+          {/* MOBILE / TABLET - CARDS */}
+          <div className="xl:hidden">
             {filteredBoletines.length > 0 ? (
               <div className="divide-y divide-slate-100">
                 {filteredBoletines.map((boletin) => {
@@ -524,7 +554,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
 
                   return (
                     <article key={boletin.id} className="p-4 sm:p-5 bg-white">
-                      {/* Cabecera de la card */}
+                      {/* Cabecera */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-11 h-11 rounded-full bg-indigo-50 flex items-center justify-center flex-shrink-0">
@@ -536,9 +566,15 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                               {alumnoNombreCompleto}
                             </h3>
 
-                            <p className="text-xs text-slate-500 mt-1">
-                              DNI: {boletin.dni || "N/A"}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                              <p className="text-xs text-slate-500">
+                                DNI: {boletin.dni || "N/A"}
+                              </p>
+
+                              <span className="text-xs text-indigo-600 font-medium">
+                                Aula: {boletin.classroom || "Sin aula"}
+                              </span>
+                            </div>
                           </div>
                         </div>
 

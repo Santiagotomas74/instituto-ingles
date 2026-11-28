@@ -15,16 +15,23 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+type Classroom = {
+  id: string;
+  nombre: string;
+};
+
 type Student = {
   id: string;
   dni: number;
   nombre: string;
   apellido: string;
   nivel?: string | null;
+  classrooms: Classroom[];
 };
 
 type FormData = {
   student_id: string;
+  classroom: string;
 
   anio: string;
   nivel: string;
@@ -65,7 +72,7 @@ type FormData = {
 
 const initialForm: FormData = {
   student_id: "",
-
+  classroom: "",
   anio: new Date().getFullYear().toString(),
   nivel: "",
 
@@ -237,6 +244,8 @@ export default function CreateBoletinForm() {
 
       nivel: student?.nivel || "",
 
+      classroom: student?.classrooms[0]?.id || "",
+
       es_mayor_edad: false,
     }));
   }
@@ -277,6 +286,10 @@ export default function CreateBoletinForm() {
 
     if (!form.student_id) {
       setError("Debes seleccionar un alumno.");
+      return;
+    }
+    if (!form.classroom) {
+      setError("Debes seleccionar un aula para el boletín.");
       return;
     }
 
@@ -466,6 +479,80 @@ export default function CreateBoletinForm() {
       )}
 
       {/* =====================================
+    MODAL DE ERROR
+===================================== */}
+      {error && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div
+            className="
+        relative
+        w-full
+        max-w-lg
+        overflow-hidden
+        rounded-3xl
+        border
+        border-red-200
+        bg-white
+        shadow-2xl
+        animate-in
+        zoom-in-95
+        slide-in-from-bottom-4
+        duration-300
+      "
+          >
+            {/* Línea decorativa superior */}
+            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-500 to-orange-500" />
+
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start gap-4">
+                {/* Icono */}
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                  <AlertCircle size={32} />
+                </div>
+
+                {/* Contenido */}
+                <div className="pt-1">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    No se pudo crear el boletín
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {error}
+                  </p>
+                </div>
+              </div>
+
+              {/* Botón de cierre */}
+              <div className="mt-8 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setError("")}
+                  className="
+              w-full sm:w-auto
+              rounded-xl
+              bg-red-600
+              px-8
+              py-3
+              text-sm
+              font-bold
+              text-white
+              transition
+              hover:bg-red-700
+              active:bg-red-800
+              focus:outline-none
+              focus:ring-2
+              focus:ring-red-500
+              focus:ring-offset-2
+            "
+                >
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* =====================================
           FORMULARIO PRINCIPAL
       ===================================== */}
       <form onSubmit={handleSubmit} className="space-y-8 pb-10">
@@ -479,14 +566,6 @@ export default function CreateBoletinForm() {
             Completa la información académica del alumno.
           </p>
         </div>
-
-        {/* MENSAJES DE ERROR */}
-        {error && (
-          <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">
-            <AlertCircle size={20} className="shrink-0 mt-0.5" />
-            <p>{error}</p>
-          </div>
-        )}
 
         {/* ALUMNO Y PERÍODO */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -600,7 +679,62 @@ export default function CreateBoletinForm() {
                 </div>
               </div>
             )}
+            <div className="md:col-span-3">
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                Aula *
+              </label>
 
+              <div className="relative">
+                <select
+                  value={form.classroom}
+                  onChange={(e) => updateField("classroom", e.target.value)}
+                  disabled={
+                    !selectedStudent || !selectedStudent.classrooms?.length
+                  }
+                  className="
+        w-full
+        h-12
+        appearance-none
+        rounded-xl
+        border
+        border-slate-300
+        bg-white
+        px-4
+        pr-10
+        text-slate-700
+        outline-none
+        focus:border-cyan-500
+        focus:ring-2
+        focus:ring-cyan-100
+        disabled:bg-slate-100
+      "
+                >
+                  <option value="">
+                    {!selectedStudent
+                      ? "Primero seleccioná un alumno"
+                      : !selectedStudent.classrooms?.length
+                        ? "El alumno no tiene aulas disponibles"
+                        : "Seleccionar aula"}
+                  </option>
+
+                  {selectedStudent?.classrooms?.map((classroom) => (
+                    <option key={classroom.id} value={classroom.nombre}>
+                      {classroom.nombre}
+                    </option>
+                  ))}
+                </select>
+
+                <ChevronDown
+                  className="absolute right-4 top-3.5 text-slate-400 pointer-events-none"
+                  size={20}
+                />
+              </div>
+
+              <p className="mt-2 text-xs text-slate-500">
+                Se muestran únicamente las aulas compartidas entre este alumno y
+                vos.
+              </p>
+            </div>
             <label className="flex items-center gap-3 h-12 mt-7 cursor-pointer">
               <input
                 type="checkbox"

@@ -114,6 +114,7 @@ export async function GET(req: NextRequest, { params }: Params) {
         ausentes_2,
         ausentes_3,
         ausentes_promedio,
+        classroom,
 
         behaviour_final,
         observaciones_final

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Search, FileText, User, GraduationCap } from "lucide-react";
 import Navbar from "@/components/navbar/Navbar";
+import Footer from "@/components/footer/Footer";
 
 export default function BulletinSearchPage() {
   const [dni, setDni] = useState("");
@@ -38,6 +39,7 @@ export default function BulletinSearchPage() {
         py-20
         relative
         overflow-hidden
+     
       "
       >
         {/* Glow */}
@@ -244,6 +246,7 @@ export default function BulletinSearchPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </>
   );
 }

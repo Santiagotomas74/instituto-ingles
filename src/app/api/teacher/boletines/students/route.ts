@@ -29,7 +29,8 @@ export async function GET() {
 
     /*
     =====================================
-    OBTENER ALUMNOS DEL PROFESOR
+    OBTENER ALUMNOS Y SUS CLASES
+    COMPARTIDAS CON EL PROFESOR
     =====================================
 
     classrooms
@@ -37,17 +38,32 @@ export async function GET() {
     classroom_students
         ↓
     students
+
+    Cada alumno incluye las aulas
+    en las que está inscripto.
     */
 
     const result = await query(
       `
-      SELECT DISTINCT
+      SELECT
         s.id,
         s.nombre,
         s.apellido,
         s.email,
         s.dni,
-        s.nivel
+        s.nivel,
+
+        COALESCE(
+          JSON_AGG(
+            JSON_BUILD_OBJECT(
+              'id', c.id,
+              'nombre', c.nombre
+            )
+            ORDER BY c.nombre ASC
+          ) FILTER (WHERE c.id IS NOT NULL),
+          '[]'::json
+        ) AS classrooms
+
       FROM classrooms c
 
       INNER JOIN classroom_students cs
@@ -57,6 +73,14 @@ export async function GET() {
         ON s.id = cs.student_id
 
       WHERE c.profesor_id = $1
+
+      GROUP BY
+        s.id,
+        s.nombre,
+        s.apellido,
+        s.email,
+        s.dni,
+        s.nivel
 
       ORDER BY
         s.apellido ASC,
