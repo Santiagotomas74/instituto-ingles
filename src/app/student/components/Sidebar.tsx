@@ -12,6 +12,7 @@ import {
   MessageSquare,
   User,
   CalendarDays,
+  FileText,
   Menu,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const menu = [
     href: "/student/dashboard/grades",
     icon: GraduationCap,
   },
+
   {
     key: "calendar",
     href: "/student/dashboard/calendar",
@@ -41,6 +43,11 @@ const menu = [
     key: "chat",
     href: "/student/chat",
     icon: MessageSquare,
+  },
+  {
+    key: "report_card",
+    href: "/boletin",
+    icon: FileText,
   },
   {
     key: "profile",
@@ -54,7 +61,6 @@ export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // UX: Bloquear el scroll del fondo cuando el menú móvil está abierto
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -69,7 +75,7 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Botón Hamburguesa Flotante (Solo visible en Mobile) */}
+      {/* Botón Hamburguesa */}
       <button
         onClick={() => setOpen(true)}
         aria-label={t("sidebar.open_menu")}
@@ -79,7 +85,7 @@ export default function Sidebar() {
         <Menu size={24} />
       </button>
 
-      {/* Fondo Oscuro (Backdrop) */}
+      {/* Fondo oscuro */}
       {open && (
         <div
           onClick={() => setOpen(false)}
@@ -91,40 +97,16 @@ export default function Sidebar() {
       {/* Sidebar */}
       <aside
         className={`
-          flex
-          fixed
-          lg:static
-          top-0
-          left-0
-          z-50
-          h-screen
-          w-80
-          bg-slate-950
-          border-r
-          border-slate-800
-          flex-col
-          transition-transform
-          duration-300
+          flex fixed lg:static top-0 left-0 z-50
+          h-screen w-80 bg-slate-950 border-r border-slate-800
+          flex-col transition-transform duration-300
           ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
-        {/* Header con tarjeta blanca de logo */}
+        {/* Header */}
         <div className="px-6 py-7 border-b border-slate-800 relative">
           <Link href="/student/dashboard" onClick={() => setOpen(false)}>
-            <div
-              className="
-                h-28
-                rounded-3xl
-                bg-white
-                flex
-                items-center
-                justify-center
-                overflow-hidden
-                transition
-                hover:scale-[1.02]
-                hover:shadow-xl
-              "
-            >
+            <div className="h-28 rounded-3xl bg-white flex items-center justify-center overflow-hidden transition hover:scale-[1.02] hover:shadow-xl">
               <Image
                 src="/logo2.png"
                 alt="Logo I.N.K."
@@ -136,7 +118,6 @@ export default function Sidebar() {
             </div>
           </Link>
 
-          {/* Botón X posicionado absolutamente */}
           <button
             onClick={() => setOpen(false)}
             aria-label={t("sidebar.close_menu")}
@@ -150,7 +131,9 @@ export default function Sidebar() {
         <nav className="flex-1 px-5 py-6 space-y-2 overflow-y-auto">
           {menu.map((item) => {
             const Icon = item.icon;
+
             const isDashboardRoot = item.href === "/student/dashboard";
+
             const active = isDashboardRoot
               ? pathname === item.href
               : pathname === item.href || pathname.startsWith(item.href + "/");
@@ -161,16 +144,8 @@ export default function Sidebar() {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className={`
-                  relative
-                  flex
-                  items-center
-                  gap-4
-                  h-14
-                  px-5
-                  rounded-2xl
-                  transition-all
-                  duration-200
-                  group
+                  relative flex items-center gap-4 h-14 px-5
+                  rounded-2xl transition-all duration-200 group
                   ${
                     active
                       ? "bg-cyan-600 text-white shadow-lg shadow-cyan-900/40"
@@ -192,7 +167,9 @@ export default function Sidebar() {
                 />
 
                 <span className="font-medium tracking-wide">
-                  {t(`sidebar.menu.${item.key}`)}
+                  {item.key === "bulletin"
+                    ? "Boletín"
+                    : t(`sidebar.menu.${item.key}`)}
                 </span>
               </Link>
             );
