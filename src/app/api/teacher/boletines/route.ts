@@ -311,18 +311,18 @@ export async function POST(request: Request) {
 
     const classroomResult = await query(
       `
-      SELECT
-        c.id,
-        c.nombre
-      FROM classrooms c
-      INNER JOIN classroom_students cs
-        ON cs.classroom_id = c.id
-      WHERE c.nombre = $1
-        AND c.profesor_id = $2
-        AND cs.student_id = $3
-      LIMIT 1
-      `,
-      [classroom.trim(), teacherId, student_id],
+  SELECT
+    c.id,
+    c.nombre
+  FROM classrooms c
+  INNER JOIN classroom_students cs
+    ON cs.classroom_id = c.id
+  WHERE c.id = $1
+    AND c.profesor_id = $2
+    AND cs.student_id = $3
+  LIMIT 1
+  `,
+      [classroom, teacherId, student_id],
     );
 
     if (classroomResult.rows.length === 0) {

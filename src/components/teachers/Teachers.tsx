@@ -5,10 +5,7 @@ const teachers = [
     name: "Jazmín Trindade",
     role: "Profesora de Inglés",
   },
-  {
-    name: "Julieta Mendoza",
-    role: "Profesora de Inglés",
-  },
+
   {
     name: "Abril Landaida",
     role: "Profesora de Inglés",

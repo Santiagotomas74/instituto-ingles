@@ -718,7 +718,7 @@ export default function CreateBoletinForm() {
                   </option>
 
                   {selectedStudent?.classrooms?.map((classroom) => (
-                    <option key={classroom.id} value={classroom.nombre}>
+                    <option key={classroom.id} value={classroom.id}>
                       {classroom.nombre}
                     </option>
                   ))}
