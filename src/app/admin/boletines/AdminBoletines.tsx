@@ -16,6 +16,7 @@ import {
   XCircle,
   Loader2,
   PenLine,
+  Trash2,
 } from "lucide-react";
 import FirmaAdmin from "./FirmaAdmin";
 
@@ -82,6 +83,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
   const router = useRouter();
   const [habilitandoId, setHabilitandoId] = useState<string | null>(null);
   const [boletinSuccess, setBoletinSuccess] = useState("");
+  const [eliminandoId, setEliminandoId] = useState<string | null>(null);
   const [boletinError, setBoletinError] = useState("");
   const [search, setSearch] = useState("");
 
@@ -158,6 +160,48 @@ export default function AdminBoletines({ boletines, admin }: Props) {
     }
   };
 
+  const handleEliminarBoletin = async (
+    boletinId: string,
+    alumnoNombre: string,
+  ) => {
+    if (habilitandoId || eliminandoId) return;
+
+    const confirmar = window.confirm(
+      `¿Estás seguro de que querés eliminar el boletín de ${alumnoNombre}?\n\nEsta acción es permanente y no se puede deshacer.`,
+    );
+
+    if (!confirmar) return;
+
+    setBoletinError("");
+    setBoletinSuccess("");
+    setEliminandoId(boletinId);
+
+    try {
+      const response = await fetch(`/api/admin/boletines/${boletinId}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "No se pudo eliminar el boletín.");
+      }
+
+      setBoletinSuccess("Boletín eliminado correctamente.");
+      router.refresh();
+    } catch (error) {
+      console.error("Error eliminando boletín:", error);
+
+      setBoletinError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo eliminar el boletín.",
+      );
+    } finally {
+      setEliminandoId(null);
+    }
+  };
+
   const handleDeshabilitarBoletin = async (boletinId: string) => {
     if (habilitandoId) return;
 
@@ -224,15 +268,23 @@ export default function AdminBoletines({ boletines, admin }: Props) {
           )}
 
           {boletinSuccess && (
-            <div className="p-4 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-sm flex items-center justify-between gap-3 shadow-sm">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 size={18} />
-                <span>{boletinSuccess}</span>
+            <div className="fixed top-6 right-6 z-[9999] flex items-center gap-3 rounded-2xl border border-green-200 bg-white px-5 py-4 shadow-2xl animate-in slide-in-from-right fade-in duration-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100">
+                <CheckCircle2 className="text-green-600" size={22} />
+              </div>
+
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-slate-900">
+                  ¡Operación exitosa!
+                </p>
+                <p className="text-sm text-slate-500">{boletinSuccess}</p>
               </div>
 
               <button
+                type="button"
                 onClick={() => setBoletinSuccess("")}
-                className="hover:text-green-900"
+                className="ml-2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Cerrar notificación"
               >
                 <X size={18} />
               </button>
@@ -504,6 +556,25 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                                 )}
                               </button>
                             )}
+                            <button
+                              onClick={() =>
+                                handleEliminarBoletin(
+                                  boletin.id,
+                                  alumnoNombreCompleto,
+                                )
+                              }
+                              disabled={
+                                habilitandoId !== null || eliminandoId !== null
+                              }
+                              className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-100 rounded-xl transition-colors disabled:opacity-50"
+                              title="Eliminar boletín"
+                            >
+                              {eliminandoId === boletin.id ? (
+                                <Loader2 size={18} className="animate-spin" />
+                              ) : (
+                                <Trash2 size={18} />
+                              )}
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -704,7 +775,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                       </div>
 
                       {/* Acciones */}
-                      <div className="mt-4 grid grid-cols-2 gap-2">
+                      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <Link
                           href={`/admin/boletines/${boletin.id}`}
                           className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-sm font-medium hover:bg-indigo-100 transition-colors"
@@ -742,6 +813,25 @@ export default function AdminBoletines({ boletines, admin }: Props) {
                             Publicar
                           </button>
                         )}
+                        <button
+                          onClick={() =>
+                            handleEliminarBoletin(
+                              boletin.id,
+                              alumnoNombreCompleto,
+                            )
+                          }
+                          disabled={
+                            habilitandoId !== null || eliminandoId !== null
+                          }
+                          className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
+                        >
+                          {eliminandoId === boletin.id ? (
+                            <Loader2 size={17} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={17} />
+                          )}
+                          Eliminar
+                        </button>
                       </div>
                     </article>
                   );

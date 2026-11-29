@@ -474,3 +474,75 @@ NORMALIZACIÓN
     );
   }
 }
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    // Verificar autenticación y rol
+    const cookieStore = await cookies();
+
+    const userId = cookieStore.get("user_id")?.value;
+    const role = cookieStore.get("role")?.value;
+
+    if (!userId || role !== "admin") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "No autorizado",
+        },
+        { status: 403 },
+      );
+    }
+
+    // Obtener ID
+    const { id } = await params;
+
+    if (!id) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "ID del boletín requerido.",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Eliminar boletín
+    const result = await query(
+      `
+      DELETE FROM boletines
+      WHERE id = $1
+      RETURNING id
+      `,
+      [id],
+    );
+
+    if (result.rows.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Boletín no encontrado.",
+        },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: "Boletín eliminado correctamente.",
+      id: result.rows[0].id,
+    });
+  } catch (error) {
+    console.error("Error eliminando boletín:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Error al eliminar el boletín.",
+      },
+      { status: 500 },
+    );
+  }
+}
