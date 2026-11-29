@@ -69,7 +69,7 @@ export default function MobileNavbar() {
               </button>
 
               <div className="invisible absolute left-0 top-full z-50 w-80 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-                <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
+                <div className="max-h-[450px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
                   <DropdownItem
                     href="/#about"
                     title="Sobre I.N.K"
@@ -133,7 +133,7 @@ export default function MobileNavbar() {
               </button>
 
               <div className="invisible absolute left-0 top-full z-50 w-80 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-                <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
+                <div className="max-h-[450px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
                   <DropdownItem
                     href="/#levels"
                     title="Kids"
@@ -209,7 +209,7 @@ export default function MobileNavbar() {
               </button>
 
               <div className="invisible absolute left-0 top-full z-50 w-80 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-                <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
+                <div className="max-h-[450px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
                   <DropdownIconItem
                     href="/boletin"
                     icon={<GraduationCap className="h-5 w-5" />}
@@ -260,7 +260,7 @@ export default function MobileNavbar() {
               </button>
 
               <div className="invisible absolute left-0 top-full z-50 w-80 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-                <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
+                <div className="max-h-[450px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-white p-3 shadow-2xl">
                   <DropdownIconItem
                     href="/teacher/dashboard"
                     icon={<Users className="h-5 w-5" />}
