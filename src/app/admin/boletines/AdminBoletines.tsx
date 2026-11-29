@@ -17,6 +17,7 @@ import {
   Loader2,
   PenLine,
   Trash2,
+  Trash,
 } from "lucide-react";
 import FirmaAdmin from "./FirmaAdmin";
 
