@@ -103,7 +103,7 @@ export default function AdminSidebar() {
           left-0
           z-50
           h-screen
-          w-80
+          w-[260px] xl:w-[280px] 2xl:w-80
           bg-slate-950
           border-r
           border-slate-800
@@ -114,11 +114,11 @@ export default function AdminSidebar() {
         `}
       >
         {/* Logo */}
-        <div className="px-6 py-7 border-b border-slate-800 relative">
+        <div className="px-4 xl:px-5 2xl:px-6 py-4 xl:py-5 2xl:py-7 border-b border-slate-800 relative">
           <Link href="/" onClick={() => setIsOpen(false)}>
             <div
               className="
-              h-28
+              h-20 xl:h-24 2xl:h-28
               rounded-3xl
               bg-white
               flex
@@ -133,7 +133,7 @@ export default function AdminSidebar() {
               <img
                 src="/logo3.png"
                 alt="INK"
-                className="w-full h-full object-contain p-3"
+                className="w-full h-full object-contain p-2 xl:p-2.5 2xl:p-3"
               />
             </div>
           </Link>
@@ -148,7 +148,7 @@ export default function AdminSidebar() {
         </div>
 
         {/* Navegación */}
-        <nav className="flex-1 px-5 py-6 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-3 xl:px-4 2xl:px-5 py-4 xl:py-5 2xl:py-6 space-y-1.5 xl:space-y-2 overflow-y-auto">
           {items.map((item) => (
             <SidebarItem
               key={item.href}
@@ -162,14 +162,14 @@ export default function AdminSidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-slate-800 p-5">
+        <div className="border-t border-slate-800 p-3 xl:p-4 2xl:p-5">
           <div
             className="
             rounded-2xl
             bg-slate-900
             border
             border-slate-800
-            p-4
+          p-3 xl:p-3 2xl:p-4
             flex
             items-center
             gap-3
@@ -177,8 +177,7 @@ export default function AdminSidebar() {
           >
             <div
               className="
-              w-12
-              h-12
+              w-9 h-9 xl:w-10 xl:h-10 2xl:w-12 2xl:h-12
               rounded-2xl
               bg-cyan-600
               flex
@@ -186,13 +185,20 @@ export default function AdminSidebar() {
               justify-center
             "
             >
-              <ShieldCheck size={22} className="text-white" />
+              <ShieldCheck
+                size={18}
+                className="text-white xl:w-5 xl:h-5 2xl:w-[22px] 2xl:h-[22px]"
+              />
             </div>
 
             <div>
-              <p className="text-white font-semibold">Administrador</p>
+              <p className="text-white text-sm xl:text-[15px] 2xl:text-base font-semibold">
+                Administrador
+              </p>
 
-              <span className="text-slate-400 text-sm">INK Dashboard</span>
+              <span className="text-slate-400 text-xs xl:text-[13px] 2xl:text-sm">
+                INK Dashboard
+              </span>
             </div>
           </div>
         </div>
@@ -224,10 +230,10 @@ function SidebarItem({
         relative
         flex
         items-center
-        gap-4
-        h-14
-        px-5
-        rounded-2xl
+       gap-3 xl:gap-3.5 2xl:gap-4
+h-11 xl:h-12 2xl:h-14
+px-3 xl:px-4 2xl:px-5
+rounded-xl xl:rounded-xl 2xl:rounded-2xl
         transition-all
         duration-200
         group
@@ -253,14 +259,18 @@ function SidebarItem({
       )}
 
       <Icon
-        size={21}
+        size={18}
         className={`
-          transition
-          ${active ? "text-white" : "text-slate-400 group-hover:text-cyan-400"}
-        `}
+  transition
+  xl:w-5 xl:h-5
+  2xl:w-[21px] 2xl:h-[21px]
+  ${active ? "text-white" : "text-slate-400 group-hover:text-cyan-400"}
+`}
       />
 
-      <span className="font-medium tracking-wide">{label}</span>
+      <span className="text-sm xl:text-[15px] 2xl:text-base font-medium tracking-wide">
+        {label}
+      </span>
     </Link>
   );
 }

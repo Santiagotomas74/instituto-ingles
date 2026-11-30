@@ -109,7 +109,6 @@ export default function Sidebar() {
         <div className="px-4 xl:px-5 2xl:px-6 py-3 xl:py-4 2xl:py-7 border-b border-slate-800 relative">
           <Link href="/student/dashboard" onClick={() => setOpen(false)}>
             <div className="h-20 xl:h-24 2xl:h-28 rounded-2xl xl:rounded-3xl bg-white flex items-center justify-center overflow-hidden transition hover:scale-[1.02] hover:shadow-xl">
-              {" "}
               <Image
                 src="/logo2.png"
                 alt="Logo I.N.K."
