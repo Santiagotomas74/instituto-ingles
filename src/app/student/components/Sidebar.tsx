@@ -98,15 +98,18 @@ export default function Sidebar() {
       <aside
         className={`
           flex fixed lg:static top-0 left-0 z-50
-          h-screen w-80 bg-slate-950 border-r border-slate-800
-          flex-col transition-transform duration-300
+          h-screen w-[280px] xl:w-[260px] 2xl:w-[280px]
+           bg-slate-950 border-r border-slate-800
+          flex-col 
+          transition-transform duration-300
           ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
         {/* Header */}
-        <div className="px-6 py-7 border-b border-slate-800 relative">
+        <div className="px-4 xl:px-5 2xl:px-6 py-3 xl:py-4 2xl:py-7 border-b border-slate-800 relative">
           <Link href="/student/dashboard" onClick={() => setOpen(false)}>
-            <div className="h-28 rounded-3xl bg-white flex items-center justify-center overflow-hidden transition hover:scale-[1.02] hover:shadow-xl">
+            <div className="h-20 xl:h-24 2xl:h-28 rounded-2xl xl:rounded-3xl bg-white flex items-center justify-center overflow-hidden transition hover:scale-[1.02] hover:shadow-xl">
+              {" "}
               <Image
                 src="/logo2.png"
                 alt="Logo I.N.K."
@@ -121,14 +124,14 @@ export default function Sidebar() {
           <button
             onClick={() => setOpen(false)}
             aria-label={t("sidebar.close_menu")}
-            className="lg:hidden absolute top-9 right-8 p-1.5 rounded-lg bg-slate-900 text-slate-400"
+            className="lg:hidden absolute top-5 xl:top-6 2xl:top-9 right-6 xl:right-7 2xl:right-8 p-1.5 rounded-lg bg-slate-900 text-slate-400"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Navegación */}
-        <nav className="flex-1 px-5 py-6 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-3 xl:px-4 2xl:px-5 py-3 xl:py-4 2xl:py-6 space-y-1.5 xl:space-y-2 overflow-y-auto">
           {menu.map((item) => {
             const Icon = item.icon;
 
@@ -144,14 +147,17 @@ export default function Sidebar() {
                 href={item.href}
                 onClick={() => setOpen(false)}
                 className={`
-                  relative flex items-center gap-4 h-14 px-5
-                  rounded-2xl transition-all duration-200 group
-                  ${
-                    active
-                      ? "bg-cyan-600 text-white shadow-lg shadow-cyan-900/40"
-                      : "text-slate-300 hover:bg-slate-900 hover:text-white"
-                  }
-                `}
+  relative flex items-center gap-3 xl:gap-4
+  h-11 xl:h-12 2xl:h-14
+  px-4 xl:px-5
+  rounded-xl xl:rounded-2xl
+  transition-all duration-200 group
+  ${
+    active
+      ? "bg-cyan-600 text-white shadow-lg shadow-cyan-900/40"
+      : "text-slate-300 hover:bg-slate-900 hover:text-white"
+  }
+`}
               >
                 {active && (
                   <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-white" />
@@ -177,17 +183,17 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-slate-800 p-5 shrink-0">
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-600 flex items-center justify-center shrink-0">
-              <GraduationCap size={22} className="text-white" />
+        <div className="border-t border-slate-800 p-3 xl:p-4 2xl:p-5 shrink-0">
+          <div className="rounded-xl xl:rounded-2xl bg-slate-900 border border-slate-800 p-3 xl:p-3 2xl:p-4 flex items-center gap-2 xl:gap-3">
+            <div className="w-9 h-9 xl:w-10 xl:h-10 2xl:w-12 2xl:h-12 rounded-xl xl:rounded-2xl bg-cyan-600 flex items-center justify-center shrink-0">
+              <GraduationCap size={20} className="text-white" />
             </div>
 
-            <div>
-              <p className="text-white font-semibold">
+            <div className="min-w-0">
+              <p className="text-white text-sm xl:text-sm 2xl:text-base font-semibold">
                 {t("sidebar.campus_virtual")}
               </p>
-              <span className="text-slate-400 text-sm">
+              <span className="text-slate-400 text-xs xl:text-xs 2xl:text-sm">
                 {t("sidebar.institute")}
               </span>
             </div>

@@ -39,14 +39,14 @@ export default function DashboardContent({
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 xl:space-y-8 2xl:space-y-10">
       {/* AVISO DE ESTADO DE CUENTA */}
 
       {studentStatus === "pending" && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+        <div className="rounded-xl xl:rounded-2xl border border-amber-200 bg-amber-50 p-3 xl:p-4 2xl:p-5">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4 xl:w-5 xl:h-5" />
             </div>
 
             <div>
@@ -65,10 +65,10 @@ export default function DashboardContent({
       )}
 
       {studentStatus === "inactive" && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 sm:p-6">
+        <div className="rounded-xl xl:rounded-2xl border border-rose-200 bg-rose-50 p-3 xl:p-4 2xl:p-6">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="w-9 h-9 xl:w-10 xl:h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4 xl:w-5 xl:h-5" />
             </div>
 
             <div>
@@ -88,24 +88,23 @@ export default function DashboardContent({
         </div>
       )}
       {/* Header Principal del Campus */}
-      <div className="bg-white rounded-[28px] border border-slate-200/80 p-6 md:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl xl:rounded-[24px] 2xl:rounded-[28px] border border-slate-200/80 p-4 xl:p-6 2xl:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 xl:gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
-            <GraduationCap className="w-6 h-6" />
+          <div className="w-10 h-10 xl:w-11 xl:h-11 2xl:w-12 2xl:h-12 rounded-xl xl:rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-cyan-600 shrink-0">
+            <GraduationCap className="w-5 h-5 xl:w-6 xl:h-6" />
           </div>
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl xl:text-2xl 2xl:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t("dashboard.greeting", {
                 name: studentName,
                 lastname: studentLastname,
               })}
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-xs xl:text-sm text-slate-500 mt-0.5">
               {t("dashboard.welcome")}
             </p>
           </div>
         </div>
-
         {/* Badge del total de aulas */}
         <div
           className={`inline-flex items-center gap-2 self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
@@ -140,19 +139,19 @@ export default function DashboardContent({
       {/* Mis aulas */}
       {studentStatus !== "inactive" && (
         <section>
-          <div className="flex items-end justify-between mb-6">
+          <div className="flex items-end justify-between mb-4 xl:mb-5 2xl:mb-6">
             <div>
-              <p className="text-sm font-semibold text-cyan-600 uppercase tracking-wide">
+              <p className="text-xs xl:text-sm font-semibold text-cyan-600 uppercase tracking-wide">
                 {t("dashboard.campus_virtual")}
               </p>
 
-              <h2 className="mt-1 text-3xl font-bold text-slate-900">
+              <h2 className="mt-1 text-2xl xl:text-[26px] 2xl:text-3xl font-bold text-slate-900">
                 {t("dashboard.my_classrooms")}
               </h2>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 xl:gap-4 2xl:gap-6">
             {classrooms.length === 0 ? (
               <div className="md:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-8 sm:p-12 text-center shadow-sm">
                 <div className="mx-auto w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 mb-4">
@@ -171,36 +170,25 @@ export default function DashboardContent({
                   key={classroom.id}
                   href={`/student/classroom/${classroom.id}`}
                   className="
-                  group
-                  relative
-                  flex
-                  flex-col
-                  justify-between
-                  bg-white
-                  rounded-2xl
-                  border
-                  border-slate-200/80
-                  p-5
-                  sm:p-6
-                  shadow-sm
-                  hover:shadow-xl
-                  hover:border-cyan-200
-                  hover:-translate-y-1
-                  transition-all
-                  duration-300
-                  overflow-hidden
-                "
+  group relative flex flex-col justify-between
+  bg-white rounded-xl xl:rounded-2xl
+  border border-slate-200/80
+  p-4 xl:p-5 2xl:p-6
+  shadow-sm hover:shadow-xl
+  hover:border-cyan-200 hover:-translate-y-1
+  transition-all duration-300 overflow-hidden
+"
                 >
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500" />
 
                   <div className="flex-1 flex flex-col justify-between pt-1">
                     <div>
                       <div className="flex items-start justify-between gap-3">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 text-xs font-semibold border border-cyan-100">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-700 text-[11px] xl:text-xs font-semibold border border-cyan-100">
                           {classroom.nivel}
                         </span>
 
-                        <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-cyan-500 group-hover:border-cyan-500 group-hover:text-white transition-colors">
+                        <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-lg xl:rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-cyan-500 group-hover:border-cyan-500 group-hover:text-white transition-colors">
                           <ChevronRight
                             size={18}
                             className="group-hover:translate-x-0.5 transition-transform"
@@ -208,23 +196,23 @@ export default function DashboardContent({
                         </div>
                       </div>
 
-                      <h3 className="mt-3 text-lg sm:text-xl font-bold text-slate-900 group-hover:text-cyan-600 transition-colors line-clamp-1">
+                      <h3 className="mt-2 xl:mt-3 text-base xl:text-lg 2xl:text-xl font-bold text-slate-900 group-hover:text-cyan-600 transition-colors line-clamp-1">
                         {classroom.nombre}
                       </h3>
 
-                      <div className="mt-2 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500">
+                      <div className="mt-2 flex items-center gap-1.5 text-xs xl:text-sm text-slate-500">
                         <Clock size={15} className="text-slate-400 shrink-0" />
                         <span>{classroom.horario}</span>
                       </div>
                     </div>
 
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-                      <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-3 flex items-center gap-3 group-hover:bg-blue-50/50 group-hover:border-blue-100/60 transition-colors">
-                        <div className="w-9 h-9 rounded-lg bg-blue-100/80 flex items-center justify-center text-blue-600 shrink-0">
+                    <div className="mt-4 xl:mt-5 2xl:mt-6 grid grid-cols-2 gap-2 xl:gap-3">
+                      <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-2 xl:p-2.5 2xl:p-3 flex items-center gap-3 group-hover:bg-blue-50/50 group-hover:border-blue-100/60 transition-colors">
+                        <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-lg bg-blue-100/80 flex items-center justify-center text-blue-600 shrink-0">
                           <Users size={18} />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900 text-sm sm:text-base leading-none">
+                          <p className="font-bold text-slate-900 text-sm xl:text-sm 2xl:text-base leading-none">
                             {classroom.alumnos}
                           </p>
                           <span className="text-xs text-slate-500 font-medium truncate block">
@@ -233,12 +221,12 @@ export default function DashboardContent({
                         </div>
                       </div>
 
-                      <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-3 flex items-center gap-3 group-hover:bg-amber-50/50 group-hover:border-amber-100/60 transition-colors">
-                        <div className="w-9 h-9 rounded-lg bg-amber-100/80 flex items-center justify-center text-amber-600 shrink-0">
+                      <div className="rounded-xl bg-slate-50/80 border border-slate-100 p-2 xl:p-2.5 2xl:p-3 flex items-center gap-3 group-hover:bg-amber-50/50 group-hover:border-amber-100/60 transition-colors">
+                        <div className="w-8 h-8 xl:w-9 xl:h-9 rounded-lg bg-amber-100/80 flex items-center justify-center text-amber-600 shrink-0">
                           <FolderOpen size={18} />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900 text-sm sm:text-base leading-none">
+                          <p className="font-bold text-slate-900 text-sm xl:text-sm 2xl:text-base leading-none">
                             {classroom.materiales}
                           </p>
                           <span className="text-xs text-slate-500 font-medium truncate block">
@@ -248,7 +236,8 @@ export default function DashboardContent({
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm">
+                    <div className="mt-4 xl:mt-5 2xl:mt-6 pt-3 xl:pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] xl:text-xs 2xl:text-sm">
+                      {" "}
                       <span className="text-slate-400 font-medium">
                         {t("dashboard.enrolled")}
                       </span>
