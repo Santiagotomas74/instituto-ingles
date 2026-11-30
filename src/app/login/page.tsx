@@ -69,47 +69,49 @@ export default function CampusLoginPage() {
   return (
     <main
       className="
-        min-h-screen
-        bg-gradient-to-br
-        from-slate-950
-        via-blue-950
-        to-cyan-950
-        flex
-        items-center
-        justify-center
-        px-5
-        py-10
-        relative
-        overflow-hidden
-      "
+  min-h-screen
+  bg-gradient-to-br
+  from-slate-950
+  via-blue-950
+  to-cyan-950
+  flex
+  items-center
+  justify-center
+  px-4
+  py-6
+  xl:py-8
+  2xl:py-10
+  relative
+  overflow-hidden
+"
     >
       <Link
         href="/"
         className="
-      absolute
-      top-6
-      left-6
-      z-20
-      flex
-      items-center
-      gap-2
-      px-4
-      py-2.5
-      rounded-xl
-      border
-      border-white/10
-      bg-white/30
-      backdrop-blur-md
-      text-white/80
-      text-sm
-      font-medium
-      transition-all
-      duration-300
-      hover:bg-white/10
-      hover:text-white
-      hover:border-cyan-400/30
-      hover:-translate-x-0.5
-    "
+  absolute
+  top-4 xl:top-5 2xl:top-6
+  left-4 xl:left-5 2xl:left-6
+  z-20
+  flex
+  items-center
+  gap-2
+  px-3 xl:px-4
+  py-2 xl:py-2.5
+  rounded-xl
+  border
+  border-white/10
+  bg-white/30
+  backdrop-blur-md
+  text-white/80
+  text-xs xl:text-sm
+  font-medium
+  transition-all
+  duration-300
+  hover:bg-white/10
+  hover:text-white
+  hover:border-cyan-400/30
+  hover:-translate-x-0.5
+"
       >
         <ArrowLeft className="w-4 h-4" />
         Volver al inicio
@@ -143,52 +145,37 @@ export default function CampusLoginPage() {
       />
 
       {/* Card */}
-      <div
-        className="
-          relative
-          z-10
-          w-full
-          max-w-md
-        "
-      >
-        <div
-          className="
-            bg-white/95
-            backdrop-blur-xl
-            rounded-[36px]
-            shadow-2xl
-            overflow-hidden
-            border
-            border-white/20
-          "
-        >
+      <div className="relative z-10 w-full max-w-sm xl:max-w-md">
+        <div className="bg-white/95 backdrop-blur-xl rounded-2xl xl:rounded-3xl 2xl:rounded-[36px] shadow-2xl overflow-hidden border border-white/20">
           {/* Header */}
           <div
             className="
-              bg-gradient-to-r
-              from-blue-700
-              to-cyan-600
-              px-8
-              py-10
-              text-white
-              text-center
-            "
+  bg-gradient-to-r
+  from-blue-700
+  to-cyan-600
+  px-5 xl:px-7 2xl:px-8
+  py-6 xl:py-8 2xl:py-10
+  text-white
+  text-center
+"
           >
             <div
               className="
-                w-20
-                h-20
-                rounded-3xl
-                bg-white/15
-                backdrop-blur-md
-                flex
-                items-center
-                justify-center
-                mx-auto
-                mb-6
-              "
+  w-14 h-14
+  xl:w-16 xl:h-16
+  2xl:w-20 2xl:h-20
+  rounded-2xl
+  2xl:rounded-3xl
+  bg-white/15
+  backdrop-blur-md
+  flex
+  items-center
+  justify-center
+  mx-auto
+  mb-3 xl:mb-4 2xl:mb-6
+"
             >
-              <Laptop className="w-10 h-10" />
+              <Laptop className="w-7 h-7 xl:w-8 xl:h-8 2xl:w-10 2xl:h-10" />
             </div>
 
             <h1

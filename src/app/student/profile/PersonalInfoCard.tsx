@@ -36,11 +36,7 @@ export default function PersonalInfoCard({ profile }: Props) {
       label: t("profile.personal_info.dni"),
       value: profile.dni || "-",
     },
-    {
-      icon: Mail,
-      label: t("profile.personal_info.email"),
-      value: profile.email,
-    },
+
     {
       icon: Calendar,
       label: t("profile.personal_info.birth_date"),

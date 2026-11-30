@@ -77,14 +77,6 @@ export default function ProfileHeader({ profile }: Props) {
 
               {/* Metadata */}
               <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-y-2 gap-x-3 text-xs sm:text-sm text-slate-600">
-                <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                  <Mail size={15} className="text-slate-400 shrink-0" />
-
-                  <span className="font-medium text-slate-700">
-                    {profile.email}
-                  </span>
-                </div>
-
                 {profile.teacher && (
                   <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
                     <BookOpen size={15} className="text-slate-400 shrink-0" />

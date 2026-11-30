@@ -363,6 +363,7 @@ const resources = {
         loading: {
           title: "Cargando tu perfil...",
           subtitle: "Aguarde unos segundos.",
+          description: "Estamos obteniendo la información de tu cuenta.",
         },
 
         not_found: {
@@ -790,6 +791,7 @@ const resources = {
         loading: {
           title: "Loading your profile...",
           subtitle: "Please wait a few seconds.",
+          description: "We are retrieving your account information.",
         },
 
         not_found: {
