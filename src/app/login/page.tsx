@@ -333,8 +333,7 @@ export default function CampusLoginPage() {
                 </div>
               )}
 
-              {/* Forgot */}
-              <div className="flex justify-end">
+              {/* Forgot       <div className="flex justify-end">
                 <button
                   type="button"
                   className="
@@ -346,7 +345,7 @@ export default function CampusLoginPage() {
                 >
                   ¿Olvidaste tu contraseña?
                 </button>
-              </div>
+              </div>*/}
 
               {/* Submit */}
               <button
