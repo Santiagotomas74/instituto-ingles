@@ -31,14 +31,6 @@ export default async function ClassroomPage({ params }: ClassroomPageProps) {
         {/* Contenido principal con nivel de apilamiento base (z-0) */}
         <main className="flex-1 bg-slate-50 relative z-0">
           <div className="max-w-7xl mx-auto px-8 py-8">
-            <Link
-              href="/teacher/dashboard"
-              className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-8"
-            >
-              <ArrowLeft size={18} />
-              Volver a mis aulas
-            </Link>
-
             <ClassroomHeader classroomId={classroomId} />
 
             <Tabs classroomId={classroomId} />

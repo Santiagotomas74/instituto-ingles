@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Plus, HelpCircle } from "lucide-react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
+
 import QuestionCard from "./QuestionCard";
 import CreateQuestionModal from "./CreateQuestionModal";
-import { useSearchParams, useRouter } from "next/navigation";
 import QuestionThread from "./QuestionThread";
-import { useTranslation } from "react-i18next";
 
 type Props = {
   classroomId: string;
@@ -35,7 +36,7 @@ export default function Questions({ classroomId }: Props) {
 
   const selectedQuestionId = searchParams.get("question");
 
-  async function loadQuestions() {
+  const loadQuestions = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -58,71 +59,76 @@ export default function Questions({ classroomId }: Props) {
     } finally {
       setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    if (!classroomId) return;
-
-    loadQuestions();
   }, [classroomId]);
 
-  if (selectedQuestionId) {
-    return (
-      <QuestionThread
-        questionId={selectedQuestionId}
-        onClose={() => router.push("?tab=questions")}
-      />
-    );
-  }
+  useEffect(() => {
+    if (!classroomId || selectedQuestionId) return;
+
+    loadQuestions();
+  }, [classroomId, selectedQuestionId, loadQuestions]);
+
+  const handleCloseThread = useCallback(() => {
+    router.push("?tab=questions", { scroll: false });
+  }, [router]);
 
   return (
     <>
-      <div className="space-y-6">
-        {/* Cabecera */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800">
+      <section className="w-full min-w-0 space-y-3 lg:space-y-4 2xl:space-y-6">
+        {/* CABECERA */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-[200px]">
+            <h2 className="text-lg lg:text-xl 2xl:text-2xl font-bold text-slate-800 leading-tight">
               {t("questions.title")}
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="mt-1 text-xs lg:text-sm text-slate-500 leading-relaxed">
               {t("questions.description")}
             </p>
           </div>
 
           <button
+            type="button"
             onClick={() => setOpenCreateModal(true)}
-            className="inline-flex items-center justify-center gap-2 h-11 sm:h-12 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all shrink-0 active:scale-95"
+            className="
+              inline-flex items-center justify-center gap-1.5
+              w-full sm:w-auto
+              h-9 2xl:h-11
+              px-3.5 2xl:px-5
+              rounded-lg 2xl:rounded-xl
+              bg-cyan-600 hover:bg-cyan-700
+              text-white font-semibold
+              text-xs 2xl:text-sm
+              shadow-sm
+              transition-all
+              shrink-0
+              active:scale-[0.98]
+            "
           >
-            <Plus size={18} />
+            <Plus className="w-4 h-4 2xl:w-[18px] 2xl:h-[18px]" />
 
             <span>{t("questions.new_question")}</span>
           </button>
         </div>
 
-        {/* Estado de carga */}
+        {/* ESTADO DE CARGA */}
         {loading && (
           <div
             className="
               bg-white
-              rounded-[32px]
-              border
-              border-slate-200
+              rounded-xl 2xl:rounded-2xl
+              border border-slate-200
               shadow-sm
-              p-16
-              flex
-              flex-col
-              items-center
-              justify-center
+              px-4 py-10 2xl:py-16
+              flex flex-col items-center justify-center
+              text-center
             "
           >
             <div className="relative">
               <div
                 className="
-                  absolute
-                  inset-0
+                  absolute inset-0
                   rounded-full
-                  border-4
+                  border-[3px]
                   border-cyan-200
                   border-t-cyan-600
                   animate-spin
@@ -131,58 +137,75 @@ export default function Questions({ classroomId }: Props) {
 
               <div
                 className="
-                  w-24
-                  h-24
-                  rounded-full
-                  bg-white
-                  flex
-                  items-center
-                  justify-center
+                  w-16 h-16
+                  2xl:w-20 2xl:h-20
+                  rounded-full bg-white
+                  flex items-center justify-center
                   p-2
                 "
               >
                 <img
                   src="/logo2.png"
                   alt={t("questions.institute")}
-                  className="w-20 h-20 object-contain"
+                  className="w-full h-full object-contain"
                 />
               </div>
             </div>
 
-            <h2 className="mt-8 text-2xl font-bold text-slate-900">
+            <h3 className="mt-4 text-base 2xl:text-xl font-bold text-slate-900">
               {t("questions.loading")}
-            </h2>
+            </h3>
 
-            <p className="mt-3 text-slate-500">{t("questions.loading_wait")}</p>
+            <p className="mt-1 text-xs 2xl:text-sm text-slate-500">
+              {t("questions.loading_wait")}
+            </p>
           </div>
         )}
 
-        {/* Estado vacío */}
+        {/* ESTADO VACÍO */}
         {!loading && questions.length === 0 && (
-          <div className="rounded-2xl sm:rounded-3xl border border-dashed border-slate-300 bg-slate-50/50 p-8 sm:p-12 text-center text-slate-500 flex flex-col items-center justify-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
-              <HelpCircle size={24} />
+          <div
+            className="
+              rounded-xl 2xl:rounded-2xl
+              border border-dashed border-slate-300
+              bg-slate-50/50
+              px-4 py-8 2xl:py-12
+              text-center
+              flex flex-col items-center justify-center
+              gap-2
+            "
+          >
+            <div
+              className="
+                w-10 h-10
+                2xl:w-12 2xl:h-12
+                rounded-full bg-slate-100
+                flex items-center justify-center
+                text-slate-400
+              "
+            >
+              <HelpCircle className="w-5 h-5 2xl:w-6 2xl:h-6" />
             </div>
 
-            <p className="text-base font-semibold text-slate-700">
+            <p className="text-sm 2xl:text-base font-semibold text-slate-700">
               {t("questions.empty_title")}
             </p>
 
-            <p className="text-xs sm:text-sm text-slate-400 max-w-sm">
+            <p className="text-xs 2xl:text-sm text-slate-500 max-w-sm">
               {t("questions.empty_description")}
             </p>
           </div>
         )}
 
-        {/* Lista de consultas */}
+        {/* LISTA DE CONSULTAS */}
         {!loading && questions.length > 0 && (
-          <div className="space-y-3.5 sm:space-y-5">
+          <div className="grid grid-cols-1 gap-2.5 lg:gap-3 2xl:gap-4">
             {questions.map((question) => (
               <QuestionCard key={question.id} question={question} />
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       <CreateQuestionModal
         open={openCreateModal}
@@ -190,6 +213,15 @@ export default function Questions({ classroomId }: Props) {
         onClose={() => setOpenCreateModal(false)}
         onCreated={loadQuestions}
       />
+
+      {/* CONVERSACIÓN */}
+      {selectedQuestionId && (
+        <QuestionThread
+          key={selectedQuestionId}
+          questionId={selectedQuestionId}
+          onClose={handleCloseThread}
+        />
+      )}
     </>
   );
 }
