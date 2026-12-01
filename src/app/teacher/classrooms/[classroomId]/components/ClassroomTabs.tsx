@@ -58,17 +58,10 @@ export default function ClassroomTabs({ tab, setTab }: Props) {
       id: "materiales",
       label: "Materiales",
     },
-    {
-      id: "estudiantes",
-      label: "Estudiantes",
-    },
+
     {
       id: "anuncios",
       label: "Anuncios",
-    },
-    {
-      id: "fechas",
-      label: "Fechas importantes",
     },
 
     {
@@ -76,8 +69,17 @@ export default function ClassroomTabs({ tab, setTab }: Props) {
       label: "Tareas",
     },
     {
+      id: "fechas",
+      label: "Fechas importantes",
+    },
+
+    {
       id: "consultas",
       label: "Consultas",
+    },
+    {
+      id: "estudiantes",
+      label: "Estudiantes",
     },
   ];
 

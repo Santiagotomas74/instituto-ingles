@@ -42,11 +42,11 @@ export default function Tabs({ classroomId }: TabsProps) {
 
       <div className="mt-8">
         {tab === "materiales" && <MaterialsTab classroomId={classroomId} />}
-        {tab === "estudiantes" && <StudentsTab classroomId={classroomId} />}
         {tab === "anuncios" && <AnnouncementsTab classroomId={classroomId} />}
-        {tab === "fechas" && <ImportantDatesTab classroomId={classroomId} />}
         {tab === "tareas" && <TasksTab classroomId={classroomId} />}
         {tab === "consultas" && <QuestionsTab classroomId={classroomId} />}
+        {tab === "fechas" && <ImportantDatesTab classroomId={classroomId} />}
+        {tab === "estudiantes" && <StudentsTab classroomId={classroomId} />}
       </div>
     </>
   );

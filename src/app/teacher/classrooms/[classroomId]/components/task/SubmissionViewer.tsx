@@ -66,14 +66,14 @@ export default function SubmissionViewer({ submission, onUpdated }: Props) {
     <div className="flex-1 overflow-y-auto bg-slate-50">
       {/* Header */}
 
-      <div className="sticky top-0 z-10 border-b bg-white p-8">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-cyan-100">
-            <UserCircle2 className="text-cyan-700" size={34} />
+      <div className="sticky top-0 z-10 border-b bg-white ">
+        <div className="flex items-center gap-4 border-b border-slate-200 bg-white p-1">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100">
+            <UserCircle2 className="text-cyan-700" size={24} />
           </div>
 
           <div>
-            <h2 className="text-3xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold text-slate-900">
               {submission.nombre} {submission.apellido}
             </h2>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-
 import {
   Send,
   FileText,
@@ -36,6 +35,8 @@ export default function SubmitTaskForm({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const isBusy = loading || uploading;
+
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const selectedFile = e.target.files?.[0];
 
@@ -60,7 +61,6 @@ export default function SubmitTaskForm({
 
     try {
       const formData = new FormData();
-
       formData.append("file", file);
 
       const res = await fetch("/api/upload", {
@@ -89,6 +89,8 @@ export default function SubmitTaskForm({
   }
 
   async function submit() {
+    if (isBusy) return;
+
     if (!texto.trim() && !file) {
       setError("Escribí una respuesta o adjuntá un archivo.");
       return;
@@ -98,10 +100,8 @@ export default function SubmitTaskForm({
     setError(null);
 
     try {
-      // 1. Subir archivo a Cloudinary
       const uploadedFile = await uploadFile();
 
-      // 2. Guardar entrega en DB
       const res = await fetch(`/api/student/tasks/${taskId}/submit`, {
         method: "POST",
         headers: {
@@ -122,10 +122,7 @@ export default function SubmitTaskForm({
         throw new Error(data.message || "No se pudo entregar la tarea.");
       }
 
-      // 3. Cerrar el formulario / modal
       onSuccess();
-
-      // 4. Recargar completamente la página
       window.location.reload();
     } catch (err) {
       console.error(err);
@@ -138,185 +135,153 @@ export default function SubmitTaskForm({
     }
   }
 
-  const isBusy = loading || uploading;
-
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h2 className="text-3xl font-bold text-slate-900">Entregar tarea</h2>
-
-        <p className="mt-2 text-slate-500">
-          Escribí tu respuesta o adjuntá un archivo antes de enviar la entrega.
-        </p>
-      </div>
-
+    <div className="w-full min-w-0 space-y-3">
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-700">
-          <AlertCircle size={20} className="shrink-0 mt-0.5" />
-
-          <div>
-            <p className="font-semibold">No se pudo entregar la tarea</p>
-
-            <p className="text-sm mt-1">{error}</p>
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-700">
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold">
+              No se pudo entregar la tarea
+            </p>
+            <p className="mt-0.5 text-xs break-words">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Editor */}
-      <div className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b bg-slate-50 px-6 py-4 flex items-center gap-3">
-          <FileText className="text-cyan-600" size={20} />
+      {/* Contenido */}
+      <div className="grid grid-cols-1 md:grid-cols-[1.7fr_1fr] gap-3">
+        {/* Respuesta escrita */}
+        <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white flex flex-col">
+          <div className="flex items-center gap-2 border-b bg-slate-50 px-3 py-2">
+            <FileText size={17} className="shrink-0 text-cyan-600" />
+            <span className="text-xs font-semibold text-slate-700">
+              Respuesta escrita
+            </span>
+          </div>
 
-          <span className="font-semibold text-slate-700">
-            Respuesta escrita
-          </span>
-        </div>
-
-        <textarea
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          rows={12}
-          placeholder="Escribí aquí tu respuesta..."
-          disabled={isBusy}
-          className="
-            w-full
-            resize-none
-            outline-none
-            px-6
-            py-5
-            text-[15px]
-            leading-7
-            text-slate-700
-            disabled:bg-slate-50
-            disabled:cursor-not-allowed
-          "
-        />
-
-        <div className="border-t bg-slate-50 px-6 py-3 flex items-center justify-between">
-          <span className="text-sm text-slate-500">
-            {texto.length} caracteres
-          </span>
-
-          <span className="text-xs text-slate-400">
-            Se guarda cuando envíes la tarea.
-          </span>
-        </div>
-      </div>
-
-      {/* Adjuntos */}
-      <div className="rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-        <Paperclip className="mx-auto text-slate-400" size={36} />
-
-        <h3 className="mt-4 font-semibold text-slate-700">Adjuntar archivo</h3>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Podés subir un PDF, documento Word, imagen, presentación u otro
-          archivo permitido.
-        </p>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          onChange={handleFileChange}
-          disabled={isBusy}
-          className="hidden"
-          accept="
-            .pdf,
-            .doc,
-            .docx,
-            .xls,
-            .xlsx,
-            .ppt,
-            .pptx,
-            .txt,
-            .jpg,
-            .jpeg,
-            .png,
-            .webp
-          "
-        />
-
-        {!file ? (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
+          <textarea
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            rows={5}
+            placeholder="Escribí aquí tu respuesta..."
             disabled={isBusy}
             className="
-              mt-5
-              px-5
-              h-11
-              rounded-xl
-              bg-white
-              border
-              border-slate-300
-              hover:bg-slate-100
+              w-full
+              h-[125px]
+              md:h-[155px]
+              resize-none
+              outline-none
+              px-3 py-3
+              text-sm
+              leading-5
               text-slate-700
-              font-medium
-              transition
-              disabled:opacity-50
+              placeholder:text-slate-400
+              disabled:bg-slate-50
               disabled:cursor-not-allowed
             "
-          >
-            Seleccionar archivo
-          </button>
-        ) : (
-          <div className="mt-5 max-w-lg mx-auto rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-4 text-left">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
-                <FileText size={20} />
+          />
+
+          <div className="flex items-center justify-between gap-2 border-t bg-slate-50 px-3 py-2">
+            <span className="text-[11px] text-slate-500">
+              {texto.length} caracteres
+            </span>
+            <span className="text-[10px] text-slate-400">
+              Se guarda al enviar
+            </span>
+          </div>
+        </div>
+
+        {/* Adjuntar archivo */}
+        <div className="min-w-0 flex flex-col rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-3">
+          <div className="flex items-center gap-2">
+            <Paperclip size={18} className="shrink-0 text-slate-400" />
+            <h3 className="text-xs font-semibold text-slate-700">
+              Adjuntar archivo
+            </h3>
+          </div>
+
+          <p className="mt-2 text-[11px] leading-4 text-slate-500">
+            PDF, Word, Excel, PowerPoint o imágenes.
+          </p>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileChange}
+            disabled={isBusy}
+            className="hidden"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp"
+          />
+
+          {!file ? (
+            <div className="flex flex-1 flex-col items-center justify-center py-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400">
+                <FileText size={19} />
               </div>
 
-              <div className="min-w-0">
-                <p className="font-semibold text-slate-700 truncate">
-                  {file.name}
-                </p>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isBusy}
+                className="
+                  mt-3 w-full min-h-9
+                  px-2 rounded-lg
+                  bg-white border border-slate-300
+                  hover:bg-slate-100
+                  text-xs text-slate-700 font-medium
+                  transition
+                  disabled:opacity-50
+                "
+              >
+                Seleccionar archivo
+              </button>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-1 items-center">
+              <div className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <FileText size={17} className="shrink-0 text-cyan-600" />
 
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-slate-700">
+                      {file.name}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      {(file.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={removeFile}
+                  disabled={isBusy}
+                  title="Quitar archivo"
+                  aria-label="Quitar archivo"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                >
+                  <X size={16} />
+                </button>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={removeFile}
-              disabled={isBusy}
-              className="
-                w-9
-                h-9
-                rounded-lg
-                flex
-                items-center
-                justify-center
-                text-slate-400
-                hover:bg-rose-50
-                hover:text-rose-600
-                transition
-                shrink-0
-              "
-              title="Quitar archivo"
-            >
-              <X size={18} />
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Botones */}
-      <div className="flex justify-end gap-4">
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
         <button
           type="button"
           onClick={onSuccess}
           disabled={isBusy}
           className="
-            h-12
-            px-6
-            rounded-xl
-            border
-            border-slate-300
-            hover:bg-slate-100
+            h-9 w-full sm:w-auto
+            px-5 rounded-lg
+            border border-red-300
+            hover:bg-red-100
+            text-xs font-medium text-red-500
             transition
             disabled:opacity-50
           "
@@ -329,30 +294,24 @@ export default function SubmitTaskForm({
           onClick={submit}
           disabled={isBusy || (!texto.trim() && !file)}
           className="
-            h-12
-            px-7
-            rounded-xl
-            bg-cyan-600
-            hover:bg-cyan-700
-            disabled:opacity-50
-            disabled:cursor-not-allowed
-            text-white
-            font-medium
-            flex
-            items-center
-            gap-2
+            flex h-9 w-full sm:w-auto
+            items-center justify-center gap-2
+            px-5 rounded-lg
+            bg-cyan-600 hover:bg-cyan-700
+            disabled:opacity-50 disabled:cursor-not-allowed
+            text-xs text-white font-semibold
             transition
           "
         >
           {isBusy ? (
             <>
-              <Loader2 className="animate-spin" size={18} />
-              {uploading ? "Subiendo archivo..." : "Enviando..."}
+              <Loader2 className="animate-spin" size={16} />
+              <span>{uploading ? "Subiendo archivo..." : "Enviando..."}</span>
             </>
           ) : (
             <>
-              <Send size={18} />
-              Entregar tarea
+              <Send size={16} />
+              <span>Entregar tarea</span>
             </>
           )}
         </button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import SubmitTaskForm from "./SubmitTaskForm";
 
@@ -16,33 +18,111 @@ export default function SubmitTaskModal({
   classroomId,
   taskId,
 }: Props) {
-  if (!open) return null;
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      <div className="bg-white w-full max-w-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col my-auto border border-slate-100">
-        {/* Encabezado Fijo */}
-        <div className="px-5 sm:px-8 py-4 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-          <div className="min-w-0 pr-4">
-            <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800">
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Bloquear el scroll del fondo
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  // Cerrar con Escape
+  useEffect(() => {
+    if (!open) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!mounted || !open) return null;
+
+  return createPortal(
+    <div
+      className="
+        fixed inset-0 z-[9999]
+        flex items-center justify-center
+        bg-slate-900/60
+        backdrop-blur-sm
+        p-2 sm:p-4
+      "
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="submit-task-title"
+        className="
+          flex flex-col
+          w-full max-w-4xl
+          max-h-[calc(100dvh-1rem)]
+          sm:max-h-[90dvh]
+          min-h-0 min-w-0
+          overflow-hidden
+          rounded-2xl
+          border border-slate-100
+          bg-white
+          shadow-2xl
+        "
+      >
+        {/* Encabezado */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <h2
+              id="submit-task-title"
+              className="text-base font-bold text-slate-800 sm:text-lg"
+            >
               Entregar tarea
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 truncate mt-0.5">
-              Adjunta tu respuesta o archivo correspondiente
+
+            <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+              Adjuntá tu respuesta o archivo correspondiente
             </p>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors shrink-0"
+            className="
+              flex h-8 w-8 shrink-0 items-center justify-center
+              rounded-lg
+              text-slate-400
+              transition-colors
+              hover:bg-slate-100
+              hover:text-slate-700
+            "
             aria-label="Cerrar ventana"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
         </div>
 
-        {/* Cuerpo del Modal con scroll interno */}
-        <div className="p-5 sm:p-8 overflow-y-auto">
+        {/* Contenido con scroll de respaldo */}
+        <div
+          className="
+            min-h-0 min-w-0 flex-1
+            overflow-y-auto overflow-x-hidden
+            overscroll-y-contain
+            p-3 sm:p-4
+          "
+        >
           <SubmitTaskForm
             classroomId={classroomId}
             taskId={taskId}
@@ -50,6 +130,7 @@ export default function SubmitTaskModal({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

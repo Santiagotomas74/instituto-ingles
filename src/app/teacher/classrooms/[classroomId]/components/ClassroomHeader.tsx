@@ -47,24 +47,22 @@ export default function ClassroomHeader({ classroomId }: Props) {
   return (
     <div
       className="
-      mt-6
-      lg:mt-8
-      flex
-      flex-col
-      lg:flex-row
-      lg:items-start
-      justify-between
-      gap-6
-      lg:gap-4
-      "
+  mt-4 xl:mt-6 2xl:mt-8
+  flex
+  flex-col
+  lg:flex-row
+  lg:items-start
+  justify-between
+  gap-4 xl:gap-5 2xl:gap-6
+  lg:gap-3 xl:gap-4
+"
     >
       <div>
         <div
           className="
           flex
           items-center
-          gap-3
-          sm:gap-4
+         gap-2 xl:gap-3 2xl:gap-4
           "
         >
           <div
@@ -89,23 +87,24 @@ export default function ClassroomHeader({ classroomId }: Props) {
           <div>
             <h1
               className="
-              text-2xl
-              sm:text-3xl
-              lg:text-4xl
-              font-bold
-              text-gray-900
-              "
+  text-xl
+  xl:text-2xl
+  2xl:text-4xl
+  font-bold
+  text-gray-900
+"
             >
               {classroom.nombre}
             </h1>
 
             <p
               className="
-              text-gray-500
-              mt-1
-              text-sm
-              sm:text-base
-              "
+  text-gray-500
+  mt-1
+  text-xs
+  xl:text-sm
+  2xl:text-base
+"
             >
               {classroom.horario}
             </p>
@@ -115,16 +114,15 @@ export default function ClassroomHeader({ classroomId }: Props) {
 
       <div
         className="
-        flex
-        flex-col
-        sm:flex-row
-        flex-wrap
-        lg:flex-nowrap
-        gap-3
-        sm:gap-4
-        w-full
-        lg:w-auto
-        "
+  flex
+  flex-col
+  sm:flex-row
+  flex-wrap
+  lg:flex-nowrap
+  gap-2 xl:gap-3 2xl:gap-4
+  w-full
+  lg:w-auto
+"
       >
         <button
           onClick={() =>
@@ -133,22 +131,26 @@ export default function ClassroomHeader({ classroomId }: Props) {
             )
           }
           className="
-          w-full
-          sm:w-auto
-          h-11
-          px-5
-          rounded-xl
-          bg-green-500
-          hover:bg-green-600
-          text-white
-          flex
-          items-center
-          justify-center
-          gap-2
-          transition
-          "
+  w-full
+  sm:w-auto
+  h-10 xl:h-10 2xl:h-11
+  px-3 xl:px-4 2xl:px-5
+  rounded-lg xl:rounded-xl
+  bg-green-500
+  hover:bg-green-600
+  text-white
+  flex
+  items-center
+  justify-center
+  gap-1.5 xl:gap-2
+  text-xs xl:text-sm 2xl:text-base
+  transition
+"
         >
-          <Plus size={18} />
+          <Plus
+            size={16}
+            className="xl:w-[17px] xl:h-[17px] 2xl:w-[18px] 2xl:h-[18px]"
+          />
           <span>Nueva fecha importante</span>
         </button>
 
@@ -161,9 +163,9 @@ export default function ClassroomHeader({ classroomId }: Props) {
           className="
           w-full
           sm:w-auto
-          h-11
-          px-5
-          rounded-xl
+          h-10 xl:h-10 2xl:h-11
+          px-3 xl:px-4 2xl:px-5
+          rounded-lg xl:rounded-xl
           border
           border-blue-200
           text-blue-600
@@ -175,7 +177,10 @@ export default function ClassroomHeader({ classroomId }: Props) {
           transition
           "
         >
-          <Plus size={18} />
+          <Plus
+            size={16}
+            className="xl:w-[17px] xl:h-[17px] 2xl:w-[18px] 2xl:h-[18px]"
+          />
           <span>Nuevo anuncio</span>
         </button>
 
@@ -184,9 +189,9 @@ export default function ClassroomHeader({ classroomId }: Props) {
           className="
           w-full
           sm:w-auto
-          h-12
-          px-5
-          rounded-2xl
+          h-10 xl:h-10 2xl:h-11
+          px-3 xl:px-4 2xl:px-5
+          rounded-lg xl:rounded-xl
           bg-cyan-500
           hover:bg-cyan-400
           transition
@@ -194,11 +199,15 @@ export default function ClassroomHeader({ classroomId }: Props) {
           flex
           items-center
           justify-center
-          gap-2
+          gap-1.5 xl:gap-2
+          text-xs xl:text-sm 2xl:text-base
           font-medium
           "
         >
-          <Upload size={18} />
+          <Upload
+            size={16}
+            className="xl:w-[17px] xl:h-[17px] 2xl:w-[18px] 2xl:h-[18px]"
+          />
           <span>Subir material</span>
         </Link>
       </div>
