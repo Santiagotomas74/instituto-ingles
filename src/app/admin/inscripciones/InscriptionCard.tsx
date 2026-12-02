@@ -3,7 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { Mail, Phone, Clock3, Eye, EyeOff } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  CalendarDays,
+  GraduationCap,
+  MessageSquare,
+  Eye,
+  EyeOff,
+  Loader2,
+} from "lucide-react";
 
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -27,6 +36,8 @@ export default function InscriptionCard({ inscription }: Props) {
   const [loading, setLoading] = useState(false);
 
   const handleMarcarComoVisto = async () => {
+    if (loading) return;
+
     try {
       setLoading(true);
 
@@ -41,6 +52,7 @@ export default function InscriptionCard({ inscription }: Props) {
 
       if (!res.ok || !data.success) {
         alert(data.message || "No se pudo marcar la inscripción como vista.");
+
         return;
       }
 
@@ -53,340 +65,546 @@ export default function InscriptionCard({ inscription }: Props) {
       setLoading(false);
     }
   };
+
   const getWhatsappNumber = (telefono: string) => {
     if (!telefono) return "";
 
-    // Dejamos solamente números
     let number = telefono.replace(/\D/g, "");
 
-    /*
-     * Si ya viene con código de Argentina:
-     * 54...
-     */
     if (number.startsWith("54")) {
-      // Si viene como 549..., ya está en formato WhatsApp
       if (number.startsWith("549")) {
         return number;
       }
 
-      // Argentina + 9 para celulares
       return `549${number.slice(2)}`;
     }
 
-    /*
-     * Teléfono argentino ingresado con 0 adelante.
-     *
-     * Ejemplo:
-     * 01127157115
-     */
     if (number.startsWith("0")) {
       number = number.slice(1);
     }
 
-    /*
-     * Si tiene 10 dígitos:
-     *
-     * 1127157115
-     *
-     * Lo interpretamos como celular argentino.
-     */
     if (number.length === 10) {
       return `549${number}`;
     }
 
-    /*
-     * Si tiene 8 dígitos, puede ser un número
-     * local. En este caso agregamos el código
-     * de área de San Miguel / Buenos Aires.
-     *
-     * Ejemplo:
-     * 27157115
-     *
-     * => 5491127157115
-     */
     if (number.length === 8) {
       return `54911${number}`;
     }
 
-    /*
-     * Si ya viene en otro formato internacional,
-     * lo dejamos como está.
-     */
     return number;
   };
 
   const whatsappNumber = getWhatsappNumber(inscription.telefono);
 
+  const formattedDate = new Date(inscription.created_at).toLocaleDateString(
+    "es-AR",
+  );
+
+  const initials =
+    inscription.nombre
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((name) => name[0])
+      .join("")
+      .toUpperCase() || "?";
+
+  const isViewed = estado === "visto";
+
   return (
-    <div
+    <article
       className="
+        @container
+        flex flex-col
+        h-full w-full min-w-0
+
         bg-white
-        rounded-[32px]
-        shadow-xl
-        border
-        border-slate-200
+        rounded-2xl
+        2xl:rounded-[24px]
+
+        border border-slate-200
+        shadow-sm hover:shadow-md
+        transition-shadow duration-200
+        gap-0.5
+
         overflow-hidden
       "
     >
+      {/* ========================================= */}
       {/* HEADER */}
-      <div
+      {/* ========================================= */}
+
+      <header
         className="
+          relative
+          overflow-hidden
+
           bg-gradient-to-r
           from-blue-700
           to-cyan-600
-          p-6
+
+          px-3.5 py-3.5
+          2xl:px-5 2xl:py-5
+          gap-2.5 
+        
+
           text-white
         "
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-cyan-100 text-sm">Solicitud de inscripción</p>
+        {/* DECORACIÓN */}
+        <div
+          aria-hidden="true"
+          className="
+            absolute
+            -top-12 -right-12
+            w-40 h-40
+            rounded-full
+            bg-white/10
+            pointer-events-none
+          
+          "
+        />
 
-            <h2 className="text-2xl font-bold mt-2">{inscription.nombre}</h2>
+        <div className="relative flex items-start gap-2.5 mt-3 mb-2">
+          {/* AVATAR */}
+          <div
+            className="
+              w-10 h-10
+              2xl:w-12 2xl:h-12
 
-            <p className="text-cyan-100 mt-2">
-              {new Date(inscription.created_at).toLocaleDateString("es-AR")}
-            </p>
+              rounded-xl
+
+              bg-white/15
+              border border-white/20
+
+              flex items-center justify-center
+              shrink-0
+
+              font-bold
+              text-sm 2xl:text-base
+            "
+          >
+            {initials}
           </div>
 
-          {estado === "visto" ? (
-            <span
+          {/* INFORMACIÓN */}
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] 2xl:text-xs font-medium text-cyan-100">
+              Solicitud de inscripción
+            </p>
+
+            <h2
               className="
-                px-4
-                py-2
-                rounded-full
-                bg-emerald-400/20
-                text-emerald-100
-                text-sm
-                font-medium
-                flex
-                items-center
-                gap-2
+                mt-0.5
+                text-base
+                2xl:text-xl
+
+                font-bold
+                leading-snug
+                [overflow-wrap:anywhere]
               "
             >
-              <Eye className="w-4 h-4" />
-              Visto
-            </span>
-          ) : (
-            <span
+              {inscription.nombre}
+            </h2>
+
+            <div
               className="
-                px-4
-                py-2
-                rounded-full
-                bg-yellow-400/20
-                text-yellow-100
-                text-sm
-                font-medium
-                flex
-                items-center
-                gap-2
+                mt-1.5
+                flex items-center gap-1.5
+
+                text-[11px]
+                2xl:text-xs
+                text-cyan-100
               "
             >
-              <EyeOff className="w-4 h-4" />
-              Nuevo
-            </span>
-          )}
-        </div>
-      </div>
+              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
 
-      {/* BODY */}
-      <div className="p-6 space-y-5">
-        {/* EMAIL */}
+              {formattedDate}
+            </div>
+          </div>
+
+          {/* ESTADO */}
+          <span
+            className={`
+              inline-flex items-center
+              gap-1
+              px-2 py-1
+              2xl:px-3 2xl:py-1.5
+
+              rounded-lg
+              border
+
+              text-[11px]
+              2xl:text-xs
+              font-semibold
+              shrink-0
+
+              ${
+                isViewed
+                  ? "bg-emerald-700 border-emerald-500 text-emerald-300"
+                  : "bg-yellow-400 border-yellow-300 text-yellow-100"
+              }
+            `}
+          >
+            {isViewed ? (
+              <>
+                <Eye className="w-3.5 h-3.5 shrink-0" />
+                Visto
+              </>
+            ) : (
+              <>
+                <EyeOff className="w-3.5 h-3.5 shrink-0" />
+                Nuevo
+              </>
+            )}
+          </span>
+        </div>
+      </header>
+
+      {/* ========================================= */}
+      {/* CONTENIDO */}
+      {/* ========================================= */}
+
+      <div
+        className="
+          flex-1 min-w-0
+
+          p-3.5
+          2xl:p-5
+
+          space-y-3
+          2xl:space-y-4
+        "
+      >
+        {/* DATOS DE CONTACTO */}
         <div
           className="
-            flex
-            items-start
-            gap-4
+            rounded-xl
             bg-slate-50
-            rounded-2xl
-            p-4
+            border border-slate-100
+
+            divide-y divide-slate-200/70
           "
         >
-          <div
-            className="
-              w-11
-              h-11
-              rounded-xl
-              bg-blue-100
-              text-blue-700
-              flex
-              items-center
-              justify-center
-              shrink-0
-            "
-          >
-            <Mail className="w-5 h-5" />
+          {/* EMAIL */}
+          <div className="flex items-center gap-2.5 p-2.5 2xl:p-3">
+            <div
+              className="
+                w-8 h-8
+                2xl:w-9 2xl:h-9
+
+                rounded-lg
+                bg-blue-100 text-blue-700
+
+                flex items-center justify-center
+                shrink-0
+              "
+            >
+              <Mail className="w-4 h-4" />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] 2xl:text-xs text-slate-500">Email</p>
+
+              <p
+                className="
+                  text-xs
+                  2xl:text-sm
+                  font-semibold text-slate-800
+                  [overflow-wrap:anywhere]
+                "
+              >
+                {inscription.email}
+              </p>
+            </div>
           </div>
 
-          <div>
-            <p className="text-sm text-slate-500">Email</p>
+          {/* TELÉFONO Y CURSO */}
+          <div
+            className="
+              grid grid-cols-1
+              @[420px]:grid-cols-2
 
-            <p className="font-semibold text-slate-900 break-all">
-              {inscription.email}
-            </p>
+              divide-y divide-slate-200/70
+              @[420px]:divide-y-0
+              @[420px]:divide-x
+            "
+          >
+            {/* TELÉFONO */}
+            <div className="flex items-center gap-2.5 p-2.5 2xl:p-3 min-w-0">
+              <div
+                className="
+                  w-8 h-8
+                  2xl:w-9 2xl:h-9
+
+                  rounded-lg
+                  bg-emerald-100 text-emerald-700
+
+                  flex items-center justify-center
+                  shrink-0
+                "
+              >
+                <Phone className="w-4 h-4" />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] 2xl:text-xs text-slate-500">
+                  Teléfono
+                </p>
+
+                <p className="text-xs 2xl:text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                  {inscription.telefono}
+                </p>
+              </div>
+            </div>
+
+            {/* CURSO */}
+            <div className="flex items-center gap-2.5 p-2.5 2xl:p-3 min-w-0">
+              <div
+                className="
+                  w-8 h-8
+                  2xl:w-9 2xl:h-9
+
+                  rounded-lg
+                  bg-cyan-100 text-cyan-700
+
+                  flex items-center justify-center
+                  shrink-0
+                "
+              >
+                <GraduationCap className="w-4 h-4" />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] 2xl:text-xs text-slate-500">
+                  Curso de interés
+                </p>
+
+                <p className="text-xs 2xl:text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                  {inscription.curso || "No especificado"}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* TELÉFONO */}
-        <div
-          className="
-            flex
-            items-start
-            gap-4
-            bg-slate-50
-            rounded-2xl
-            p-4
-          "
-        >
-          <div
-            className="
-              w-11
-              h-11
-              rounded-xl
-              bg-emerald-100
-              text-emerald-700
-              flex
-              items-center
-              justify-center
-              shrink-0
-            "
-          >
-            <Phone className="w-5 h-5" />
-          </div>
-
-          <div>
-            <p className="text-sm text-slate-500">Teléfono</p>
-
-            <p className="font-semibold text-slate-900">
-              {inscription.telefono}
-            </p>
-          </div>
-        </div>
-
-        {/* CURSO */}
-        <div
-          className="
-            flex
-            items-start
-            gap-4
-            bg-slate-50
-            rounded-2xl
-            p-4
-          "
-        >
-          <div
-            className="
-              w-11
-              h-11
-              rounded-xl
-              bg-cyan-100
-              text-cyan-700
-              flex
-              items-center
-              justify-center
-              shrink-0
-            "
-          >
-            <Clock3 className="w-5 h-5" />
-          </div>
-
-          <div>
-            <p className="text-sm text-slate-500">Curso de interés</p>
-
-            <p className="font-semibold text-slate-900">
-              {inscription.curso || "No especificado"}
-            </p>
-          </div>
-        </div>
-
+        {/* ========================================= */}
         {/* MENSAJE */}
+        {/* ========================================= */}
+
         <div
           className="
-            rounded-2xl
-            bg-slate-50
-            p-5
+            rounded-xl
+            border border-slate-200
+            bg-white
+
+            p-3
+            2xl:p-4
           "
         >
-          <p className="text-sm text-slate-500 mb-2">Mensaje</p>
+          <div className="flex items-center gap-1.5 mb-2">
+            <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
 
-          <p className="text-slate-700 leading-relaxed">
+            <p className="text-xs font-semibold text-slate-500">Mensaje</p>
+          </div>
+
+          <p
+            className="
+              text-xs
+              lg:text-sm
+
+              leading-relaxed
+              whitespace-pre-wrap
+              [overflow-wrap:anywhere]
+
+              text-slate-700
+            "
+          >
             {inscription.mensaje || "Sin mensaje"}
           </p>
         </div>
+      </div>
 
-        {/* BOTONES */}
-        <div className="flex flex-wrap gap-4 pt-3">
+      {/* ========================================= */}
+      {/* FOOTER / ACCIONES */}
+      {/* ========================================= */}
+
+      <footer
+        className="
+          mt-auto
+          shrink-0
+
+          border-t border-slate-100
+          bg-slate-50/50
+
+          p-3.5
+          2xl:p-5
+
+          space-y-2
+          2xl:space-y-3
+        "
+      >
+        {/* CONTACTO */}
+        <div className="grid grid-cols-1 @[260px]:grid-cols-2 gap-2">
+          {/* EMAIL */}
           <Link
             href={`mailto:${inscription.email}`}
             className="
-              flex-1
-              min-w-[180px]
-              h-12
-              rounded-2xl
+              inline-flex items-center justify-center
+              gap-1.5
+
+              min-w-0
+              min-h-9
+              2xl:min-h-11
+
+              px-2 py-2
+              2xl:px-3
+
+              rounded-lg
+              2xl:rounded-xl
+
               bg-blue-600
               hover:bg-blue-700
-              transition
+
               text-white
               font-semibold
-              flex
-              items-center
-              justify-center
-              gap-2
+              text-xs 2xl:text-sm
+
+              transition-colors
+              active:scale-[0.98]
             "
           >
-            <Mail className="w-4 h-4" />
-            Enviar mail
+            <Mail className="w-4 h-4 shrink-0" />
+
+            <span>Enviar mail</span>
           </Link>
 
-          <Link
-            href={`https://wa.me/${whatsappNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="
-              flex-1
-              min-w-[180px]
-              h-12
-              rounded-2xl
-              bg-emerald-600
-              hover:bg-emerald-700
-              transition
-              text-white
-              font-semibold
-              flex
-              items-center
-              justify-center
-              gap-2
-            "
-          >
-            <FaWhatsapp size={20} />
-            WhatsApp
-          </Link>
+          {/* WHATSAPP */}
+          {whatsappNumber ? (
+            <Link
+              href={`https://wa.me/${whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="
+                inline-flex items-center justify-center
+                gap-1.5
+
+                min-w-0
+                min-h-9
+                2xl:min-h-11
+
+                px-2 py-2
+                2xl:px-3
+
+                rounded-lg
+                2xl:rounded-xl
+
+                bg-emerald-600
+                hover:bg-emerald-700
+
+                text-white
+                font-semibold
+                text-xs 2xl:text-sm
+
+                transition-colors
+                active:scale-[0.98]
+              "
+            >
+              <FaWhatsapp className="w-4 h-4 shrink-0" />
+
+              <span>WhatsApp</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="
+                inline-flex items-center justify-center
+                gap-1.5
+                min-h-9 2xl:min-h-11
+                px-2 py-2
+                rounded-lg 2xl:rounded-xl
+                bg-slate-200 text-slate-400
+                text-xs 2xl:text-sm
+                font-semibold
+                cursor-not-allowed
+              "
+            >
+              <FaWhatsapp className="w-4 h-4" />
+              WhatsApp
+            </button>
+          )}
         </div>
 
         {/* MARCAR COMO VISTO */}
-        {estado === "pendiente" && (
+        {!isViewed ? (
           <button
             type="button"
             onClick={handleMarcarComoVisto}
             disabled={loading}
             className="
               w-full
-              h-12
-              rounded-2xl
-              border
-              border-slate-200
+              min-h-9
+              2xl:min-h-10
+
+              flex items-center justify-center
+              gap-2
+
+              px-3 py-2
+              rounded-lg
+              2xl:rounded-xl
+
+              bg-white
+              border border-slate-200
+
               hover:bg-slate-100
-              transition
+              hover:border-slate-300
+
+              text-slate-600
               font-semibold
-              text-slate-700
+              text-xs 2xl:text-sm
+
               disabled:opacity-50
               disabled:cursor-not-allowed
+
+              transition-colors
             "
           >
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+
             {loading ? "Guardando..." : "Marcar como visto"}
           </button>
+        ) : (
+          <div
+            className="
+              w-full
+              min-h-9
+              2xl:min-h-10
+
+              flex items-center justify-center
+              gap-1.5
+
+              rounded-lg
+              2xl:rounded-xl
+
+              border border-emerald-100
+              bg-emerald-50
+
+              text-emerald-700
+              text-xs 2xl:text-sm
+              font-medium
+            "
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Inscripción revisada
+          </div>
         )}
-      </div>
-    </div>
+      </footer>
+    </article>
   );
 }

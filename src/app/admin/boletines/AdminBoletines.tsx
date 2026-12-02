@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+
 import {
   Search,
   FileText,
@@ -17,9 +18,13 @@ import {
   Loader2,
   PenLine,
   Trash2,
-  Trash,
 } from "lucide-react";
+
 import FirmaAdmin from "./FirmaAdmin";
+
+/* ========================================= */
+/* TYPES */
+/* ========================================= */
 
 export type AdminProfileData = {
   id: string;
@@ -80,13 +85,71 @@ type Props = {
   admin: AdminProfileData;
 };
 
+type BoletinActionsProps = {
+  boletin: AdminBoletin;
+  habilitandoId: string | null;
+  eliminandoId: string | null;
+  onHabilitar: (id: string) => void;
+  onDeshabilitar: (id: string) => void;
+  onEliminar: (id: string, nombre: string) => void;
+  compact?: boolean;
+};
+
+/* ========================================= */
+/* HELPERS */
+/* ========================================= */
+
+function getAlumnoNombre(boletin: AdminBoletin) {
+  return (
+    [boletin.estudiante_nombre, boletin.estudiante_apellido]
+      .filter(Boolean)
+      .join(" ") || "Sin nombre"
+  );
+}
+
+function getProfesorNombre(boletin: AdminBoletin) {
+  return (
+    [
+      boletin.teacher_nombre ?? boletin.profesor_nombre,
+      boletin.teacher_apellido ?? boletin.profesor_apellido,
+    ]
+      .filter(Boolean)
+      .join(" ") || "No asignado"
+  );
+}
+
+function formatFecha(fecha: string) {
+  const date = new Date(fecha);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Fecha no disponible";
+  }
+
+  return date.toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/* ========================================= */
+/* COMPONENTE PRINCIPAL */
+/* ========================================= */
+
 export default function AdminBoletines({ boletines, admin }: Props) {
   const router = useRouter();
+
   const [habilitandoId, setHabilitandoId] = useState<string | null>(null);
-  const [boletinSuccess, setBoletinSuccess] = useState("");
+
   const [eliminandoId, setEliminandoId] = useState<string | null>(null);
+
+  const [boletinSuccess, setBoletinSuccess] = useState("");
   const [boletinError, setBoletinError] = useState("");
   const [search, setSearch] = useState("");
+
+  /* ========================================= */
+  /* BUSCADOR */
+  /* ========================================= */
 
   const filteredBoletines = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -127,8 +190,12 @@ export default function AdminBoletines({ boletines, admin }: Props) {
     });
   }, [boletines, search]);
 
+  /* ========================================= */
+  /* HABILITAR BOLETÍN */
+  /* ========================================= */
+
   const handleHabilitarBoletin = async (boletinId: string) => {
-    if (habilitandoId) return;
+    if (habilitandoId || eliminandoId) return;
 
     setBoletinError("");
     setBoletinSuccess("");
@@ -137,7 +204,9 @@ export default function AdminBoletines({ boletines, admin }: Props) {
     try {
       const response = await fetch(
         `/api/admin/boletines/${boletinId}/habilitar`,
-        { method: "PATCH" },
+        {
+          method: "PATCH",
+        },
       );
 
       const data = await response.json();
@@ -147,6 +216,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
       }
 
       setBoletinSuccess("Boletín habilitado correctamente.");
+
       router.refresh();
     } catch (error) {
       console.error("Error habilitando boletín:", error);
@@ -160,6 +230,51 @@ export default function AdminBoletines({ boletines, admin }: Props) {
       setHabilitandoId(null);
     }
   };
+
+  /* ========================================= */
+  /* DESHABILITAR BOLETÍN */
+  /* ========================================= */
+
+  const handleDeshabilitarBoletin = async (boletinId: string) => {
+    if (habilitandoId || eliminandoId) return;
+
+    setBoletinError("");
+    setBoletinSuccess("");
+    setHabilitandoId(boletinId);
+
+    try {
+      const response = await fetch(
+        `/api/admin/boletines/${boletinId}/deshabilitar`,
+        {
+          method: "PATCH",
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "No se pudo deshabilitar el boletín.");
+      }
+
+      setBoletinSuccess("Boletín deshabilitado correctamente.");
+
+      router.refresh();
+    } catch (error) {
+      console.error("Error deshabilitando boletín:", error);
+
+      setBoletinError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo deshabilitar el boletín.",
+      );
+    } finally {
+      setHabilitandoId(null);
+    }
+  };
+
+  /* ========================================= */
+  /* ELIMINAR BOLETÍN */
+  /* ========================================= */
 
   const handleEliminarBoletin = async (
     boletinId: string,
@@ -189,6 +304,7 @@ export default function AdminBoletines({ boletines, admin }: Props) {
       }
 
       setBoletinSuccess("Boletín eliminado correctamente.");
+
       router.refresh();
     } catch (error) {
       console.error("Error eliminando boletín:", error);
@@ -203,110 +319,305 @@ export default function AdminBoletines({ boletines, admin }: Props) {
     }
   };
 
-  const handleDeshabilitarBoletin = async (boletinId: string) => {
-    if (habilitandoId) return;
-
-    setBoletinError("");
-    setBoletinSuccess("");
-    setHabilitandoId(boletinId);
-
-    try {
-      const response = await fetch(
-        `/api/admin/boletines/${boletinId}/deshabilitar`,
-        { method: "PATCH" },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "No se pudo deshabilitar el boletín.");
-      }
-
-      setBoletinSuccess("Boletín deshabilitado correctamente.");
-      router.refresh();
-    } catch (error) {
-      console.error("Error deshabilitando boletín:", error);
-
-      setBoletinError(
-        error instanceof Error
-          ? error.message
-          : "No se pudo deshabilitar el boletín.",
-      );
-    } finally {
-      setHabilitandoId(null);
-    }
-  };
+  /* ========================================= */
+  /* RENDER */
+  /* ========================================= */
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-10">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Boletines</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Consulta todos los boletines creados por los profesores y administra
-          tu firma.
-        </p>
+    <div
+      className="
+        w-full min-w-0
+        max-w-[1600px] mx-auto
+
+        space-y-3
+        lg:space-y-4
+        2xl:space-y-6
+
+        pb-5
+        2xl:pb-10
+      "
+    >
+      {/* ========================================= */}
+      {/* ENCABEZADO */}
+      {/* ========================================= */}
+
+      <div className="flex items-start gap-3 2xl:gap-4">
+        <div
+          className="
+            hidden sm:flex
+
+            w-10 h-10
+            2xl:w-12 2xl:h-12
+
+            rounded-xl
+
+            bg-indigo-50
+            border border-indigo-100
+
+            text-indigo-600
+
+            items-center justify-center
+            shrink-0
+          "
+        >
+          <FileText className="w-5 h-5 2xl:w-6 2xl:h-6" />
+        </div>
+
+        <div className="min-w-0">
+          <h1
+            className="
+              text-xl
+              lg:text-2xl
+              2xl:text-3xl
+
+              font-bold
+              tracking-tight
+              text-slate-900
+            "
+          >
+            Boletines
+          </h1>
+
+          <p
+            className="
+              mt-0.5
+
+              text-xs
+              lg:text-sm
+              2xl:text-base
+
+              text-slate-500
+              leading-relaxed
+            "
+          >
+            Consulta todos los boletines creados por los profesores y administra
+            tu firma.
+          </p>
+        </div>
       </div>
 
-      <FirmaAdmin admin={admin} />
+      {/* ========================================= */}
+      {/* FIRMA DEL ADMINISTRADOR */}
+      {/* ========================================= */}
 
-      {/* Alertas de éxito y error */}
-      {(boletinError || boletinSuccess) && (
-        <div className="flex flex-col gap-3">
-          {boletinError && (
-            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center justify-between gap-3 shadow-sm">
-              <div className="flex items-center gap-3">
-                <AlertCircle size={18} />
-                <span>{boletinError}</span>
-              </div>
+      <div className="w-full min-w-0">
+        <FirmaAdmin admin={admin} />
+      </div>
 
-              <button
-                onClick={() => setBoletinError("")}
-                className="hover:text-red-900"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          )}
+      {/* ========================================= */}
+      {/* NOTIFICACIÓN DE ERROR */}
+      {/* ========================================= */}
 
-          {boletinSuccess && (
-            <div className="fixed top-6 right-6 z-[9999] flex items-center gap-3 rounded-2xl border border-green-200 bg-white px-5 py-4 shadow-2xl animate-in slide-in-from-right fade-in duration-300">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100">
-                <CheckCircle2 className="text-green-600" size={22} />
-              </div>
+      {boletinError && (
+        <div
+          role="alert"
+          className="
+            flex items-start justify-between
+            gap-2.5
 
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-slate-900">
-                  ¡Operación exitosa!
-                </p>
-                <p className="text-sm text-slate-500">{boletinSuccess}</p>
-              </div>
+            p-3
+            2xl:p-4
 
-              <button
-                type="button"
-                onClick={() => setBoletinSuccess("")}
-                className="ml-2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Cerrar notificación"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          )}
+            rounded-xl
+
+            bg-red-50
+            border border-red-200
+
+            text-red-700
+            text-xs
+            lg:text-sm
+          "
+        >
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertCircle size={17} className="shrink-0 mt-0.5" />
+
+            <span className="[overflow-wrap:anywhere]">{boletinError}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setBoletinError("")}
+            aria-label="Cerrar error"
+            className="
+              shrink-0
+              rounded-md p-1
+              hover:bg-red-100
+              hover:text-red-900
+              transition-colors
+            "
+          >
+            <X size={16} />
+          </button>
         </div>
       )}
 
-      {/* Gestión de boletines */}
-      <section className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
-        {/* Header y buscador */}
-        <div className="border-b border-slate-200 bg-slate-50 px-4 xl:px-6 py-4 xl:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-100 flex items-center justify-center">
-              <FileText size={22} className="text-indigo-600" />
+      {/* ========================================= */}
+      {/* NOTIFICACIÓN DE ÉXITO */}
+      {/* ========================================= */}
+
+      {boletinSuccess && (
+        <div
+          role="status"
+          className="
+            fixed
+            top-3 right-3 left-3
+            sm:left-auto
+            sm:top-4 sm:right-4
+            2xl:top-6 2xl:right-6
+
+            z-[9999]
+
+            sm:max-w-sm
+            2xl:max-w-md
+
+            flex items-center
+            gap-2.5
+
+            rounded-xl
+            2xl:rounded-2xl
+
+            border border-green-200
+            bg-white
+
+            p-3
+            2xl:p-4
+
+            shadow-xl
+
+            animate-in
+            slide-in-from-right
+            fade-in
+            duration-300
+          "
+        >
+          <div
+            className="
+              w-9 h-9
+              2xl:w-11 2xl:h-11
+
+              rounded-full
+              bg-green-100
+              text-green-600
+
+              flex items-center justify-center
+              shrink-0
+            "
+          >
+            <CheckCircle2 size={19} />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-slate-900">
+              ¡Operación exitosa!
+            </p>
+
+            <p className="text-xs 2xl:text-sm text-slate-500 mt-0.5">
+              {boletinSuccess}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setBoletinSuccess("")}
+            aria-label="Cerrar notificación"
+            className="
+              shrink-0
+              rounded-md p-1.5
+
+              text-slate-400
+              hover:text-slate-700
+              hover:bg-slate-100
+
+              transition-colors
+            "
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* ========================================= */}
+      {/* GESTIÓN DE BOLETINES */}
+      {/* ========================================= */}
+
+      <section
+        className="
+          w-full min-w-0
+
+          bg-white
+          border border-slate-200
+
+          rounded-xl
+          lg:rounded-2xl
+          2xl:rounded-3xl
+
+          shadow-sm
+          overflow-hidden
+        "
+      >
+        {/* ========================================= */}
+        {/* HEADER Y BUSCADOR */}
+        {/* ========================================= */}
+
+        <header
+          className="
+            flex flex-wrap
+            items-center
+            justify-between
+
+            gap-3
+            2xl:gap-4
+
+            p-3
+            lg:px-4 lg:py-3
+            2xl:px-6 2xl:py-5
+
+            border-b border-slate-200
+            bg-slate-50
+          "
+        >
+          <div
+            className="
+              flex items-center
+              gap-2.5
+
+              flex-1
+              basis-[190px]
+              min-w-0
+            "
+          >
+            <div
+              className="
+                w-9 h-9
+                2xl:w-11 2xl:h-11
+
+                rounded-lg
+                2xl:rounded-xl
+
+                bg-indigo-100
+                text-indigo-600
+
+                flex items-center justify-center
+                shrink-0
+              "
+            >
+              <FileText className="w-[18px] h-[18px] 2xl:w-5 2xl:h-5" />
             </div>
 
-            <div>
-              <h2 className="font-bold text-slate-900">Gestión de Boletines</h2>
+            <div className="min-w-0">
+              <h2
+                className="
+                  text-sm
+                  2xl:text-base
 
-              <p className="text-sm text-slate-500">
+                  font-bold
+                  text-slate-900
+                "
+              >
+                Gestión de Boletines
+              </h2>
+
+              <p className="text-xs 2xl:text-sm text-slate-500">
                 {filteredBoletines.length}{" "}
                 {filteredBoletines.length === 1
                   ? "boletín encontrado"
@@ -315,549 +626,1009 @@ export default function AdminBoletines({ boletines, admin }: Props) {
             </div>
           </div>
 
-          <div className="relative w-full sm:w-72">
+          {/* BUSCADOR */}
+          <div
+            className="
+              relative
+
+              w-full
+              sm:w-64
+              lg:w-72
+              2xl:w-80
+
+              min-w-0
+            "
+          >
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              size={18}
+              size={16}
+              className="
+                absolute
+                left-3
+                top-1/2
+                -translate-y-1/2
+
+                text-slate-400
+                pointer-events-none
+              "
             />
 
             <input
               type="text"
-              placeholder="Buscar por alumno, profesor, nivel..."
+              placeholder="Buscar alumno, profesor, nivel..."
+              aria-label="Buscar boletines"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full text-black pl-10 pr-4 h-11 rounded-xl border border-slate-200 bg-white text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
+              className="
+                w-full
+
+                h-9
+                2xl:h-11
+
+                pl-9 pr-9
+
+                rounded-lg
+                2xl:rounded-xl
+
+                border border-slate-200
+                bg-white
+
+                text-xs
+                lg:text-sm
+                text-slate-800
+
+                placeholder:text-slate-400
+
+                outline-none
+                focus:border-indigo-500
+                focus:ring-2
+                focus:ring-indigo-100
+
+                transition-colors
+              "
             />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Limpiar búsqueda"
+                className="
+                  absolute
+                  right-2
+                  top-1/2
+                  -translate-y-1/2
+
+                  w-6 h-6
+
+                  rounded-md
+
+                  flex items-center justify-center
+
+                  text-slate-400
+                  hover:bg-slate-100
+                  hover:text-slate-700
+
+                  transition-colors
+                "
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
-        </div>
+        </header>
 
-        {/* Tabla y cards */}
-        <div>
-          {/* DESKTOP - TABLA */}
-          <div className="hidden xl:block overflow-x-auto">
-            <table className="w-full table-fixed text-left border-collapse">
-              {/* Distribución de anchos */}
-              <colgroup>
-                <col className="w-[30%]" />
-                <col className="w-[12%]" />
-                <col className="w-[18%]" />
-                <col className="w-[12%]" />
-                <col className="w-[16%]" />
-                <col className="w-[12%]" />
-              </colgroup>
+        {/* ========================================= */}
+        {/* LISTADO */}
+        {/* ========================================= */}
 
-              <thead>
-                <tr className="bg-slate-50/50 border-b border-slate-200">
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Estudiante
-                  </th>
+        {filteredBoletines.length === 0 ? (
+          <EmptyBoletines search={search} onClear={() => setSearch("")} />
+        ) : (
+          <>
+            {/* ========================================= */}
+            {/* DESKTOP - TABLA */}
+            {/* ========================================= */}
 
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Curso
-                  </th>
+            <div className="hidden xl:block w-full min-w-0 overflow-x-auto">
+              <table
+                className="
+                  w-full
+                  min-w-[850px]
 
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Profesor
-                  </th>
+                  table-fixed
+                  border-collapse
+                  text-left
+                "
+              >
+                <colgroup>
+                  <col className="w-[26%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[19%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[19%]" />
+                  <col className="w-[12%]" />
+                </colgroup>
 
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Estado
-                  </th>
+                {/* HEADER TABLA */}
+                <thead>
+                  <tr className="bg-slate-50/70 border-b border-slate-200">
+                    {[
+                      "Estudiante",
+                      "Curso",
+                      "Profesor",
+                      "Estado",
+                      "Firmas",
+                      "Acciones",
+                    ].map((title, index) => (
+                      <th
+                        key={title}
+                        scope="col"
+                        className={`
+                          px-2.5
+                          2xl:px-4
 
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                    Firmas
-                  </th>
+                          py-2.5
+                          2xl:py-3
 
-                  <th className="px-3 xl:px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
-                    Acciones
-                  </th>
-                </tr>
-              </thead>
+                          text-[10px]
+                          2xl:text-xs
 
-              <tbody className="divide-y divide-slate-100">
-                {filteredBoletines.length > 0 ? (
-                  filteredBoletines.map((boletin) => {
-                    const alumnoNombreCompleto =
-                      [boletin.estudiante_nombre, boletin.estudiante_apellido]
-                        .filter(Boolean)
-                        .join(" ") || "Sin nombre";
+                          font-semibold
+                          uppercase
+                          tracking-wide
+                          text-slate-500
 
-                    const profeNombreCompleto =
-                      [
-                        boletin.teacher_nombre ?? boletin.profesor_nombre,
-                        boletin.teacher_apellido ?? boletin.profesor_apellido,
-                      ]
-                        .filter(Boolean)
-                        .join(" ") || "No asignado";
+                          ${index === 5 ? "text-right" : "text-left"}
+                        `}
+                      >
+                        {title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+
+                {/* BODY TABLA */}
+                <tbody className="divide-y divide-slate-100">
+                  {filteredBoletines.map((boletin) => {
+                    const alumnoNombre = getAlumnoNombre(boletin);
+
+                    const profesorNombre = getProfesorNombre(boletin);
 
                     return (
                       <tr
                         key={boletin.id}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="
+                          hover:bg-slate-50/70
+                          transition-colors
+                        "
                       >
                         {/* ESTUDIANTE */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0">
-                              <User size={17} className="text-slate-500" />
+                        <td className="px-2.5 2xl:px-4 py-3 2xl:py-4 align-top">
+                          <div className="flex items-start gap-2 min-w-0">
+                            <div
+                              className="
+                                w-8 h-8
+                                2xl:w-10 2xl:h-10
+
+                                rounded-lg
+                                bg-indigo-50
+                                text-indigo-500
+
+                                flex items-center justify-center
+                                shrink-0
+                              "
+                            >
+                              <User size={16} />
                             </div>
 
-                            <div className="min-w-0 flex-1">
-                              <p className="font-medium text-sm text-slate-900 truncate">
-                                {alumnoNombreCompleto}
+                            <div className="flex-1 min-w-0">
+                              <p
+                                title={alumnoNombre}
+                                className="
+                                  text-xs
+                                  2xl:text-sm
+
+                                  font-semibold
+                                  text-slate-900
+
+                                  leading-snug
+                                  [overflow-wrap:anywhere]
+                                "
+                              >
+                                {alumnoNombre}
                               </p>
 
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 gap-1.5">
-                                <p className="text-xs text-slate-500 ">
-                                  DNI: {boletin.dni || "N/A"}
-                                </p>
+                              <p className="mt-0.5 text-[11px] 2xl:text-xs text-slate-500">
+                                DNI: {boletin.dni || "N/A"}
+                              </p>
 
-                                <span className="text-xs text-indigo-600 font-medium ">
-                                  Aula: {boletin.classroom || "Sin aula"}
-                                </span>
-                              </div>
+                              <p
+                                className="
+                                  mt-0.5
+
+                                  text-[11px]
+                                  2xl:text-xs
+
+                                  text-indigo-600
+                                  font-medium
+
+                                  [overflow-wrap:anywhere]
+                                "
+                              >
+                                Aula: {boletin.classroom || "Sin aula"}
+                              </p>
                             </div>
                           </div>
                         </td>
 
                         {/* CURSO */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
+                        <td className="px-2.5 2xl:px-4 py-3 2xl:py-4 align-top">
                           <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 text-sm text-slate-700">
+                            <div className="flex items-start gap-1.5 min-w-0">
                               <GraduationCap
                                 size={14}
-                                className="text-indigo-400 flex-shrink-0"
+                                className="text-indigo-400 shrink-0"
                               />
 
-                              <span className="truncate">
+                              <span className="text-xs 2xl:text-sm font-medium text-slate-700 [overflow-wrap:anywhere]">
                                 {boletin.nivel || "N/A"}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                            <div className="flex items-center gap-1.5">
                               <CalendarDays
-                                size={14}
-                                className="text-slate-400 flex-shrink-0"
+                                size={13}
+                                className="text-slate-400 shrink-0"
                               />
 
-                              <span>Año: {boletin.anio || "N/A"}</span>
+                              <span className="text-[11px] 2xl:text-xs text-slate-500">
+                                Año: {boletin.anio || "N/A"}
+                              </span>
                             </div>
                           </div>
                         </td>
 
                         {/* PROFESOR */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
-                          <span
-                            className="block text-sm text-slate-700 font-medium truncate"
-                            title={profeNombreCompleto}
+                        <td className="px-2.5 2xl:px-4 py-3 2xl:py-4 align-top">
+                          <p
+                            title={profesorNombre}
+                            className="
+                              text-xs
+                              2xl:text-sm
+
+                              font-medium
+                              text-slate-700
+                              leading-snug
+
+                              [overflow-wrap:anywhere]
+                            "
                           >
-                            {profeNombreCompleto}
-                          </span>
+                            {profesorNombre}
+                          </p>
                         </td>
 
                         {/* ESTADO */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
-                          {boletin.habilitado ? (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-50 text-green-700 text-xs font-medium border border-green-200 whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                              Habilitado
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200 whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                              Oculto
-                            </span>
-                          )}
+                        <td className="px-2.5 2xl:px-4 py-3 2xl:py-4 align-top">
+                          <BoletinEstado habilitado={boletin.habilitado} />
                         </td>
 
                         {/* FIRMAS */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
-                          {boletin.confirmaciones &&
-                          boletin.confirmaciones.length > 0 ? (
-                            <div className="space-y-2">
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-200">
-                                <CheckCircle2 size={13} />
-                                {boletin.confirmaciones.length}{" "}
-                                {boletin.confirmaciones.length === 1
-                                  ? "Firma"
-                                  : "Firmas"}
-                              </span>
-
-                              <div className="flex flex-col gap-2 mt-1">
-                                {boletin.confirmaciones.map((conf) => (
-                                  <div key={conf.id} className="text-xs">
-                                    <p className="font-medium text-slate-700 truncate">
-                                      {conf.nombre} {conf.apellido}
-                                    </p>
-
-                                    <p className="text-slate-500">
-                                      DNI: {conf.dni}
-                                    </p>
-
-                                    <p className="text-slate-400 text-[10px] mt-0.5">
-                                      {new Date(
-                                        conf.fecha_confirmacion,
-                                      ).toLocaleDateString("es-AR", {
-                                        day: "2-digit",
-                                        month: "short",
-                                        year: "numeric",
-                                      })}
-                                    </p>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-50 text-slate-500 text-xs font-medium border border-slate-200 whitespace-nowrap">
-                              <PenLine size={13} />
-                              Sin firmar
-                            </span>
-                          )}
+                        <td className="px-2.5 2xl:px-4 py-3 2xl:py-4 align-top">
+                          <BoletinFirmas
+                            confirmaciones={boletin.confirmaciones ?? []}
+                            compact
+                          />
                         </td>
 
                         {/* ACCIONES */}
-                        <td className="px-3 xl:px-4 py-4 align-top">
-                          <div className="flex items-center justify-end gap-1">
-                            <Link
-                              href={`/admin/boletines/${boletin.id}`}
-                              className="p-2 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 rounded-xl transition-colors"
-                              title="Ver detalles"
-                            >
-                              <Eye size={18} />
-                            </Link>
-
-                            {boletin.habilitado ? (
-                              <button
-                                onClick={() =>
-                                  handleDeshabilitarBoletin(boletin.id)
-                                }
-                                disabled={habilitandoId !== null}
-                                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
-                                title="Deshabilitar (ocultar)"
-                              >
-                                {habilitandoId === boletin.id ? (
-                                  <Loader2 size={18} className="animate-spin" />
-                                ) : (
-                                  <XCircle size={18} />
-                                )}
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() =>
-                                  handleHabilitarBoletin(boletin.id)
-                                }
-                                disabled={habilitandoId !== null}
-                                className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded-xl transition-colors disabled:opacity-50"
-                                title="Habilitar (publicar)"
-                              >
-                                {habilitandoId === boletin.id ? (
-                                  <Loader2 size={18} className="animate-spin" />
-                                ) : (
-                                  <CheckCircle2 size={18} />
-                                )}
-                              </button>
-                            )}
-                            <button
-                              onClick={() =>
-                                handleEliminarBoletin(
-                                  boletin.id,
-                                  alumnoNombreCompleto,
-                                )
-                              }
-                              disabled={
-                                habilitandoId !== null || eliminandoId !== null
-                              }
-                              className="p-2 text-slate-400 hover:text-red-700 hover:bg-red-100 rounded-xl transition-colors disabled:opacity-50"
-                              title="Eliminar boletín"
-                            >
-                              {eliminandoId === boletin.id ? (
-                                <Loader2 size={18} className="animate-spin" />
-                              ) : (
-                                <Trash2 size={18} />
-                              )}
-                            </button>
-                          </div>
+                        <td className="px-2 2xl:px-3 py-3 2xl:py-4 align-top">
+                          <BoletinActions
+                            boletin={boletin}
+                            habilitandoId={habilitandoId}
+                            eliminandoId={eliminandoId}
+                            onHabilitar={handleHabilitarBoletin}
+                            onDeshabilitar={handleDeshabilitarBoletin}
+                            onEliminar={handleEliminarBoletin}
+                            compact
+                          />
                         </td>
                       </tr>
                     );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center">
-                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 mb-4">
-                        <Search size={28} className="text-slate-400" />
-                      </div>
+                  })}
+                </tbody>
+              </table>
+            </div>
 
-                      <p className="text-slate-900 font-medium">
-                        No se encontraron boletines
-                      </p>
+            {/* ========================================= */}
+            {/* MOBILE / NOTEBOOK - CARDS */}
+            {/* ========================================= */}
 
-                      <p className="text-slate-500 text-sm mt-1">
-                        {search
-                          ? "Probá buscando con otros términos."
-                          : "Todavía no hay boletines cargados en el sistema."}
-                      </p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <div
+              className="
+                xl:hidden
+
+                grid
+                grid-cols-1
+                md:grid-cols-2
+
+                gap-3
+                lg:gap-4
+
+                p-3
+                lg:p-4
+
+                bg-slate-50/60
+
+                items-stretch
+              "
+            >
+              {filteredBoletines.map((boletin) => (
+                <BoletinCard
+                  key={boletin.id}
+                  boletin={boletin}
+                  habilitandoId={habilitandoId}
+                  eliminandoId={eliminandoId}
+                  onHabilitar={handleHabilitarBoletin}
+                  onDeshabilitar={handleDeshabilitarBoletin}
+                  onEliminar={handleEliminarBoletin}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/* ========================================= */
+/* ESTADO DEL BOLETÍN */
+/* ========================================= */
+
+function BoletinEstado({ habilitado }: { habilitado: boolean }) {
+  return (
+    <span
+      className={`
+        inline-flex items-center
+        gap-1
+
+        px-1.5 py-1
+        2xl:px-2
+
+        rounded-md
+        border
+
+        text-[10px]
+        2xl:text-xs
+
+        font-semibold
+        whitespace-nowrap
+
+        shrink-0
+
+        ${
+          habilitado
+            ? "bg-green-50 border-green-200 text-green-700"
+            : "bg-slate-100 border-slate-200 text-slate-600"
+        }
+      `}
+    >
+      <span
+        className={`
+          w-1.5 h-1.5
+          rounded-full
+          shrink-0
+
+          ${habilitado ? "bg-green-500" : "bg-slate-400"}
+        `}
+      />
+
+      {habilitado ? "Habilitado" : "Oculto"}
+    </span>
+  );
+}
+
+/* ========================================= */
+/* FIRMAS DEL BOLETÍN */
+/* ========================================= */
+
+function BoletinFirmas({
+  confirmaciones,
+  compact = false,
+}: {
+  confirmaciones: ConfirmacionBoletin[];
+  compact?: boolean;
+}) {
+  const cantidad = confirmaciones.length;
+
+  return (
+    <div className="w-full min-w-0 space-y-2">
+      {/* CONTADOR DE FIRMAS */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {!compact && (
+          <div className="flex items-center gap-1.5">
+            <PenLine
+              size={14}
+              className={cantidad > 0 ? "text-emerald-600" : "text-slate-400"}
+            />
+
+            <span className="text-xs font-semibold text-slate-600">Firmas</span>
+          </div>
+        )}
+
+        {cantidad > 0 ? (
+          <span
+            className="
+              inline-flex items-center
+              gap-1
+
+              px-1.5 py-1
+              rounded-md
+
+              bg-emerald-50
+              border border-emerald-200
+
+              text-emerald-700
+              text-[10px]
+              2xl:text-xs
+
+              font-medium
+            "
+          >
+            <CheckCircle2 size={12} className="shrink-0" />
+            {cantidad} {cantidad === 1 ? "firma" : "firmas"}
+          </span>
+        ) : (
+          <span
+            className="
+              inline-flex items-center
+              gap-1
+
+              px-1.5 py-1
+              rounded-md
+
+              bg-slate-50
+              border border-slate-200
+
+              text-slate-500
+              text-[10px]
+              2xl:text-xs
+
+              font-medium
+              whitespace-nowrap
+            "
+          >
+            {compact && <PenLine size={12} />}
+            Sin firmar
+          </span>
+        )}
+      </div>
+
+      {/* LISTADO DE CONFIRMACIONES */}
+      {cantidad > 0 && (
+        <div className="space-y-1.5">
+          {confirmaciones.map((conf) => (
+            <div
+              key={conf.id}
+              className={`
+                min-w-0
+
+                ${
+                  compact
+                    ? "border-l-2 border-emerald-200 pl-2 py-0.5"
+                    : "rounded-lg border border-slate-200 bg-white p-2"
+                }
+              `}
+            >
+              <p
+                className="
+                  text-[11px]
+                  2xl:text-xs
+
+                  font-semibold
+                  text-slate-700
+
+                  leading-snug
+                  [overflow-wrap:anywhere]
+                "
+              >
+                {conf.nombre} {conf.apellido}
+              </p>
+
+              <div
+                className={`
+                  mt-0.5
+
+                  text-[10px]
+                  2xl:text-[11px]
+
+                  text-slate-500
+
+                  ${
+                    compact
+                      ? "space-y-0.5"
+                      : "flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5"
+                  }
+                `}
+              >
+                <p>DNI: {conf.dni}</p>
+
+                <p className="text-slate-400">
+                  {formatFecha(conf.fecha_confirmacion)}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ========================================= */
+/* ACCIONES DEL BOLETÍN */
+/* ========================================= */
+
+function BoletinActions({
+  boletin,
+  habilitandoId,
+  eliminandoId,
+  onHabilitar,
+  onDeshabilitar,
+  onEliminar,
+  compact = false,
+}: BoletinActionsProps) {
+  const isChanging = habilitandoId === boletin.id;
+  const isDeleting = eliminandoId === boletin.id;
+
+  const disabled = habilitandoId !== null || eliminandoId !== null;
+
+  const baseClass = compact
+    ? `
+      w-7 h-7
+      2xl:w-9 2xl:h-9
+
+      rounded-md
+      2xl:rounded-lg
+
+      inline-flex items-center justify-center
+
+      shrink-0
+      transition-colors
+
+      disabled:opacity-50
+      disabled:cursor-not-allowed
+    `
+    : `
+      min-h-9
+      min-w-0
+
+      px-1.5 py-2
+
+      rounded-lg
+      border
+
+      inline-flex items-center justify-center
+      gap-1
+
+      text-[11px]
+      font-semibold
+
+      transition-colors
+
+      disabled:opacity-50
+      disabled:cursor-not-allowed
+    `;
+
+  const visibilityLabel = boletin.habilitado ? "Ocultar" : "Publicar";
+
+  return (
+    <div
+      className={
+        compact
+          ? "flex flex-wrap items-center justify-end gap-0.5 2xl:gap-1"
+          : "grid grid-cols-2 sm:grid-cols-3 gap-1.5"
+      }
+    >
+      {/* VER BOLETÍN */}
+      <Link
+        href={`/admin/boletines/${boletin.id}`}
+        title="Ver boletín"
+        aria-label="Ver boletín"
+        className={`
+          ${baseClass}
+
+          ${
+            compact
+              ? "text-indigo-600 hover:bg-indigo-50"
+              : "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100"
+          }
+        `}
+      >
+        <Eye size={15} className="shrink-0" />
+
+        {!compact && <span>Ver boletín</span>}
+      </Link>
+
+      {/* PUBLICAR / OCULTAR */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() =>
+          boletin.habilitado
+            ? onDeshabilitar(boletin.id)
+            : onHabilitar(boletin.id)
+        }
+        title={
+          boletin.habilitado ? "Deshabilitar (ocultar)" : "Habilitar (publicar)"
+        }
+        aria-label={visibilityLabel}
+        className={`
+          ${baseClass}
+
+          ${
+            boletin.habilitado
+              ? compact
+                ? "text-slate-400 hover:text-red-600 hover:bg-red-50"
+                : "bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+              : compact
+                ? "text-slate-400 hover:text-green-600 hover:bg-green-50"
+                : "bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+          }
+        `}
+      >
+        {isChanging ? (
+          <Loader2 size={15} className="animate-spin shrink-0" />
+        ) : boletin.habilitado ? (
+          <XCircle size={15} className="shrink-0" />
+        ) : (
+          <CheckCircle2 size={15} className="shrink-0" />
+        )}
+
+        {!compact && (
+          <span>{isChanging ? "Procesando..." : visibilityLabel}</span>
+        )}
+      </button>
+
+      {/* ELIMINAR BOLETÍN */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onEliminar(boletin.id, getAlumnoNombre(boletin))}
+        title="Eliminar boletín"
+        aria-label="Eliminar boletín"
+        className={`
+          ${baseClass}
+
+          ${
+            compact
+              ? "text-slate-400 hover:text-red-700 hover:bg-red-100"
+              : `
+                col-span-2 sm:col-span-1
+
+                bg-red-50
+                border-red-200
+                text-red-700
+
+                hover:bg-red-100
+              `
+          }
+        `}
+      >
+        {isDeleting ? (
+          <Loader2 size={15} className="animate-spin shrink-0" />
+        ) : (
+          <Trash2 size={15} className="shrink-0" />
+        )}
+
+        {!compact && <span>{isDeleting ? "Eliminando..." : "Eliminar"}</span>}
+      </button>
+    </div>
+  );
+}
+
+/* ========================================= */
+/* CARD DEL BOLETÍN */
+/* ========================================= */
+
+function BoletinCard({
+  boletin,
+  habilitandoId,
+  eliminandoId,
+  onHabilitar,
+  onDeshabilitar,
+  onEliminar,
+}: BoletinActionsProps) {
+  const alumnoNombre = getAlumnoNombre(boletin);
+  const profesorNombre = getProfesorNombre(boletin);
+
+  return (
+    <article
+      className="
+        w-full min-w-0 h-full
+
+        flex flex-col
+
+        bg-white
+        border border-slate-200
+
+        rounded-xl
+
+        shadow-sm
+        hover:shadow-md
+        hover:border-indigo-200
+
+        overflow-hidden
+        transition-all
+      "
+    >
+      {/* ========================================= */}
+      {/* CABECERA */}
+      {/* ========================================= */}
+
+      <header className="p-3 border-b border-slate-100">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0 flex-1">
+            <div
+              className="
+                w-9 h-9
+
+                rounded-lg
+
+                bg-indigo-50
+                border border-indigo-100
+                text-indigo-500
+
+                flex items-center justify-center
+                shrink-0
+              "
+            >
+              <User size={17} />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <h3
+                className="
+                  text-sm
+                  font-semibold
+                  text-slate-900
+
+                  leading-snug
+                  [overflow-wrap:anywhere]
+                "
+              >
+                {alumnoNombre}
+              </h3>
+
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                DNI: {boletin.dni || "N/A"}
+              </p>
+
+              <p className="mt-0.5 text-[11px] text-indigo-600 font-medium [overflow-wrap:anywhere]">
+                Aula: {boletin.classroom || "Sin aula"}
+              </p>
+            </div>
           </div>
 
-          {/* MOBILE / TABLET - CARDS */}
-          <div className="xl:hidden">
-            {filteredBoletines.length > 0 ? (
-              <div className="divide-y divide-slate-100">
-                {filteredBoletines.map((boletin) => {
-                  const alumnoNombreCompleto =
-                    [boletin.estudiante_nombre, boletin.estudiante_apellido]
-                      .filter(Boolean)
-                      .join(" ") || "Sin nombre";
+          <BoletinEstado habilitado={boletin.habilitado} />
+        </div>
+      </header>
 
-                  const profeNombreCompleto =
-                    [
-                      boletin.teacher_nombre ?? boletin.profesor_nombre,
-                      boletin.teacher_apellido ?? boletin.profesor_apellido,
-                    ]
-                      .filter(Boolean)
-                      .join(" ") || "No asignado";
+      {/* ========================================= */}
+      {/* INFORMACIÓN PRINCIPAL */}
+      {/* ========================================= */}
 
-                  const cantidadFirmas = boletin.confirmaciones?.length ?? 0;
+      <div className="flex-1 min-w-0 p-3 space-y-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          {/* CURSO */}
+          <div
+            className="
+              min-w-0
+              rounded-lg
 
-                  return (
-                    <article key={boletin.id} className="p-4 sm:p-5 bg-white">
-                      {/* Cabecera */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-full bg-indigo-50 flex items-center justify-center flex-shrink-0">
-                            <User size={19} className="text-indigo-500" />
-                          </div>
+              bg-slate-50
+              border border-slate-100
 
-                          <div className="min-w-0">
-                            <h3 className="font-semibold text-slate-900 leading-tight truncate">
-                              {alumnoNombreCompleto}
-                            </h3>
+              p-2.5
+            "
+          >
+            <p className="text-[10px] uppercase tracking-wide font-semibold text-slate-400">
+              Curso
+            </p>
 
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-                              <p className="text-xs text-slate-500">
-                                DNI: {boletin.dni || "N/A"}
-                              </p>
+            <div className="mt-1 flex items-start gap-1.5">
+              <GraduationCap size={14} className="text-indigo-500 shrink-0" />
 
-                              <span className="text-xs text-indigo-600 font-medium">
-                                Aula: {boletin.classroom || "Sin aula"}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
+              <span className="text-xs font-semibold text-slate-700 [overflow-wrap:anywhere]">
+                {boletin.nivel || "N/A"}
+              </span>
+            </div>
 
-                        {/* Estado */}
-                        {boletin.habilitado ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-50 text-green-700 text-[11px] font-medium border border-green-200 whitespace-nowrap flex-shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                            Habilitado
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium border border-slate-200 whitespace-nowrap flex-shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                            Oculto
-                          </span>
-                        )}
-                      </div>
+            <div className="mt-1 flex items-center gap-1.5">
+              <CalendarDays size={12} className="text-slate-400 shrink-0" />
 
-                      {/* Información principal */}
-                      <div className="mt-4 grid grid-cols-2 gap-3">
-                        <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
-                          <p className="text-[10px] uppercase tracking-wide font-semibold text-slate-400">
-                            Curso
-                          </p>
+              <span className="text-[11px] text-slate-500">
+                Año: {boletin.anio || "N/A"}
+              </span>
+            </div>
+          </div>
 
-                          <div className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-700">
-                            <GraduationCap
-                              size={15}
-                              className="text-indigo-500 flex-shrink-0"
-                            />
+          {/* PROFESOR */}
+          <div
+            className="
+              min-w-0
+              rounded-lg
 
-                            <span className="truncate">
-                              {boletin.nivel || "N/A"}
-                            </span>
-                          </div>
+              bg-slate-50
+              border border-slate-100
 
-                          <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                            <CalendarDays
-                              size={13}
-                              className="text-slate-400 flex-shrink-0"
-                            />
+              p-2.5
+            "
+          >
+            <p className="text-[10px] uppercase tracking-wide font-semibold text-slate-400">
+              Profesor
+            </p>
 
-                            <span>Año: {boletin.anio || "N/A"}</span>
-                          </div>
-                        </div>
+            <div className="mt-1 flex items-start gap-1.5">
+              <User size={14} className="text-slate-400 shrink-0" />
 
-                        <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
-                          <p className="text-[10px] uppercase tracking-wide font-semibold text-slate-400">
-                            Profesor
-                          </p>
-
-                          <div className="mt-1.5 flex items-start gap-1.5 text-sm font-medium text-slate-700">
-                            <User
-                              size={15}
-                              className="text-slate-400 flex-shrink-0 mt-0.5"
-                            />
-
-                            <span className="line-clamp-2">
-                              {profeNombreCompleto}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Firmas */}
-                      <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <PenLine
-                              size={15}
-                              className={
-                                cantidadFirmas > 0
-                                  ? "text-emerald-600"
-                                  : "text-slate-400"
-                              }
-                            />
-
-                            <span className="text-xs font-semibold text-slate-600">
-                              Firmas
-                            </span>
-                          </div>
-
-                          {cantidadFirmas > 0 ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200">
-                              <CheckCircle2 size={13} />
-                              {cantidadFirmas}{" "}
-                              {cantidadFirmas === 1 ? "firma" : "firmas"}
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-slate-400">
-                              Sin firmar
-                            </span>
-                          )}
-                        </div>
-
-                        {cantidadFirmas > 0 && (
-                          <div className="mt-3 space-y-2">
-                            {boletin.confirmaciones?.map((conf) => (
-                              <div
-                                key={conf.id}
-                                className="rounded-xl bg-white border border-slate-100 p-3"
-                              >
-                                <div className="flex items-start justify-between gap-3">
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-slate-700">
-                                      {conf.nombre} {conf.apellido}
-                                    </p>
-
-                                    <p className="text-[11px] text-slate-500 mt-0.5">
-                                      DNI: {conf.dni}
-                                    </p>
-                                  </div>
-
-                                  <span className="text-[10px] text-slate-400 whitespace-nowrap">
-                                    {new Date(
-                                      conf.fecha_confirmacion,
-                                    ).toLocaleDateString("es-AR", {
-                                      day: "2-digit",
-                                      month: "short",
-                                      year: "numeric",
-                                    })}
-                                  </span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Acciones */}
-                      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <Link
-                          href={`/admin/boletines/${boletin.id}`}
-                          className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-sm font-medium hover:bg-indigo-100 transition-colors"
-                        >
-                          <Eye size={17} />
-                          Ver boletín
-                        </Link>
-
-                        {boletin.habilitado ? (
-                          <button
-                            onClick={() =>
-                              handleDeshabilitarBoletin(boletin.id)
-                            }
-                            disabled={habilitandoId !== null}
-                            className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
-                          >
-                            {habilitandoId === boletin.id ? (
-                              <Loader2 size={17} className="animate-spin" />
-                            ) : (
-                              <XCircle size={17} />
-                            )}
-                            Ocultar
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => handleHabilitarBoletin(boletin.id)}
-                            disabled={habilitandoId !== null}
-                            className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-green-200 bg-green-50 text-green-700 text-sm font-medium hover:bg-green-100 transition-colors disabled:opacity-50"
-                          >
-                            {habilitandoId === boletin.id ? (
-                              <Loader2 size={17} className="animate-spin" />
-                            ) : (
-                              <CheckCircle2 size={17} />
-                            )}
-                            Publicar
-                          </button>
-                        )}
-                        <button
-                          onClick={() =>
-                            handleEliminarBoletin(
-                              boletin.id,
-                              alumnoNombreCompleto,
-                            )
-                          }
-                          disabled={
-                            habilitandoId !== null || eliminandoId !== null
-                          }
-                          className="h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
-                        >
-                          {eliminandoId === boletin.id ? (
-                            <Loader2 size={17} className="animate-spin" />
-                          ) : (
-                            <Trash2 size={17} />
-                          )}
-                          Eliminar
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="px-5 py-12 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 mb-4">
-                  <Search size={28} className="text-slate-400" />
-                </div>
-
-                <p className="text-slate-900 font-medium">
-                  No se encontraron boletines
-                </p>
-
-                <p className="text-slate-500 text-sm mt-1">
-                  {search
-                    ? "Probá buscando con otros términos."
-                    : "Todavía no hay boletines cargados en el sistema."}
-                </p>
-              </div>
-            )}
+              <span className="text-xs font-semibold text-slate-700 [overflow-wrap:anywhere]">
+                {profesorNombre}
+              </span>
+            </div>
           </div>
         </div>
-      </section>
+
+        {/* FIRMAS */}
+        <div
+          className="
+            min-w-0
+            rounded-lg
+
+            bg-slate-50
+            border border-slate-100
+
+            p-2.5
+          "
+        >
+          <BoletinFirmas confirmaciones={boletin.confirmaciones ?? []} />
+        </div>
+      </div>
+
+      {/* ========================================= */}
+      {/* ACCIONES */}
+      {/* ========================================= */}
+
+      <footer
+        className="
+          mt-auto
+          shrink-0
+
+          p-3
+
+          border-t border-slate-100
+          bg-slate-50/50
+        "
+      >
+        <BoletinActions
+          boletin={boletin}
+          habilitandoId={habilitandoId}
+          eliminandoId={eliminandoId}
+          onHabilitar={onHabilitar}
+          onDeshabilitar={onDeshabilitar}
+          onEliminar={onEliminar}
+        />
+      </footer>
+    </article>
+  );
+}
+
+/* ========================================= */
+/* ESTADO VACÍO */
+/* ========================================= */
+
+function EmptyBoletines({
+  search,
+  onClear,
+}: {
+  search: string;
+  onClear: () => void;
+}) {
+  return (
+    <div
+      className="
+        px-4 py-8
+        lg:py-10
+        2xl:py-14
+
+        text-center
+      "
+    >
+      <div
+        className="
+          w-12 h-12
+          2xl:w-16 2xl:h-16
+
+          mx-auto
+
+          rounded-xl
+
+          bg-slate-50
+          border border-slate-100
+          text-slate-400
+
+          flex items-center justify-center
+        "
+      >
+        {search.trim() ? (
+          <Search className="w-6 h-6 2xl:w-8 2xl:h-8" />
+        ) : (
+          <FileText className="w-6 h-6 2xl:w-8 2xl:h-8" />
+        )}
+      </div>
+
+      <h3
+        className="
+          mt-3
+
+          text-sm
+          lg:text-base
+          2xl:text-lg
+
+          font-semibold
+          text-slate-900
+        "
+      >
+        No se encontraron boletines
+      </h3>
+
+      <p
+        className="
+          mt-1
+
+          max-w-sm mx-auto
+
+          text-xs
+          2xl:text-sm
+
+          text-slate-500
+          leading-relaxed
+        "
+      >
+        {search.trim()
+          ? "Probá buscando con otros términos."
+          : "Todavía no hay boletines cargados en el sistema."}
+      </p>
+
+      {search.trim() && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="
+            mt-4
+
+            inline-flex items-center justify-center
+            gap-1.5
+
+            min-h-9
+            px-3 py-2
+
+            rounded-lg
+
+            bg-slate-100
+            hover:bg-slate-200
+
+            text-xs
+            font-semibold
+            text-slate-700
+
+            transition-colors
+          "
+        >
+          <X size={14} />
+          Limpiar búsqueda
+        </button>
+      )}
     </div>
   );
 }
