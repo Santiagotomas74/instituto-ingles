@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
-import { ArrowLeft, CalendarDays, Plus, ChevronDown } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Plus,
+  ChevronDown,
+  Globe,
+  School,
+} from "lucide-react";
 
 type Props = {
   onGlobal: () => void;
@@ -10,30 +18,117 @@ type Props = {
 };
 
 export default function CalendarHeader({ onGlobal, onClassroom }: Props) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  /* ========================================= */
+  /* CERRAR DROPDOWN */
+  /* ========================================= */
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handleClickOutside);
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleClickOutside);
+
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  /* ========================================= */
+  /* ACCIONES */
+  /* ========================================= */
+
+  const handleGlobal = () => {
+    setIsOpen(false);
+    onGlobal();
+  };
+
+  const handleClassroom = () => {
+    setIsOpen(false);
+    onClassroom();
+  };
+
   return (
     <section
-      className="
+      style={{
+        backgroundColor: "#075985",
+        backgroundImage:
+          "linear-gradient(110deg, #0e7490 0%, #0369a1 50%, #1d4ed8 100%)",
+        color: "#ffffff",
+      }}
+      className={`
         relative
-        rounded-[32px]
-        bg-gradient-to-r
-        from-cyan-600
-        via-sky-600
-        to-blue-700
-        p-10
-        shadow-xl
-        text-white
-        z-30
-      "
+        isolate
+        w-full
+        min-w-0
+
+        rounded-2xl
+        lg:rounded-[24px]
+        2xl:rounded-[32px]
+
+        p-4
+        sm:p-5
+        lg:p-6
+        2xl:p-10
+
+        shadow-lg
+
+        ${isOpen ? "z-20" : "z-0"}
+      `}
     >
+      {/* ========================================= */}
       {/* DECORACIONES */}
-      <div className="absolute inset-0 overflow-hidden rounded-[32px] pointer-events-none">
+      {/* ========================================= */}
+
+      <div
+        aria-hidden="true"
+        className="
+          absolute
+          inset-0
+
+          overflow-hidden
+
+          rounded-2xl
+          lg:rounded-[24px]
+          2xl:rounded-[32px]
+
+          pointer-events-none
+        "
+      >
         <div
           className="
             absolute
-            -right-16
+
+            -right-12
             -top-16
-            h-64
-            w-64
+
+            w-44 h-44
+            lg:w-56 lg:h-56
+            2xl:w-72 2xl:h-72
+
             rounded-full
             bg-white/10
           "
@@ -42,207 +137,563 @@ export default function CalendarHeader({ onGlobal, onClassroom }: Props) {
         <div
           className="
             absolute
+
             -left-10
-            -bottom-10
-            h-40
-            w-40
+            -bottom-16
+
+            w-32 h-32
+            2xl:w-48 2xl:h-48
+
             rounded-full
             bg-white/5
           "
         />
       </div>
 
-      {/* CONTENIDO */}
+      {/* ========================================= */}
+      {/* CONTENIDO PRINCIPAL */}
+      {/* ========================================= */}
+
       <div
         className="
           relative
-          z-10
+
           flex
           flex-col
-          gap-8
-          lg:flex-row
-          lg:items-center
-          lg:justify-between
+
+          gap-4
+          lg:gap-5
+          2xl:gap-8
+
+          xl:flex-row
+          xl:items-center
+          xl:justify-between
+
+          min-w-0
         "
       >
+        {/* ========================================= */}
         {/* INFORMACIÓN */}
+        {/* ========================================= */}
 
-        <div className="flex items-center gap-6">
+        <div
+          className="
+            flex
+            items-start
+            sm:items-center
+
+            flex-1
+            min-w-0
+
+            gap-3
+            lg:gap-4
+            2xl:gap-6
+          "
+        >
+          {/* ICONO */}
+
           <div
             className="
-              h-20
-              w-20
-              rounded-3xl
+              w-11 h-11
+              sm:w-12 sm:h-12
+              lg:w-14 lg:h-14
+              2xl:w-20 2xl:h-20
+
+              rounded-xl
+              lg:rounded-2xl
+              2xl:rounded-3xl
+
               bg-white/15
-              backdrop-blur-md
+              border border-white/20
+
               flex
               items-center
               justify-center
-              shadow-lg
+
+              shadow-md
               shrink-0
             "
           >
-            <CalendarDays size={42} />
+            <CalendarDays
+              className="
+                w-6 h-6
+                sm:w-7 sm:h-7
+                lg:w-8 lg:h-8
+                2xl:w-10 2xl:h-10
+              "
+            />
           </div>
 
-          <div>
-            <h1 className="text-4xl font-bold">Calendario Académico</h1>
+          {/* TÍTULO Y DESCRIPCIÓN */}
 
-            <p className="mt-2 text-cyan-100 text-lg max-w-2xl">
+          <div className="flex-1 min-w-0">
+            <p
+              style={{
+                color: "#cffafe",
+              }}
+              className="
+                text-[10px]
+                sm:text-xs
+
+                uppercase
+                tracking-widest
+                font-semibold
+
+                mb-1
+              "
+            >
+              Gestión académica
+            </p>
+
+            <h1
+              style={{
+                color: "#ffffff",
+              }}
+              className="
+                text-xl
+                sm:text-2xl
+                lg:text-3xl
+                2xl:text-4xl
+
+                font-bold
+                tracking-tight
+                leading-tight
+              "
+            >
+              Calendario Académico
+            </h1>
+
+            <p
+              style={{
+                color: "#e0f2fe",
+              }}
+              className="
+                mt-1.5
+                lg:mt-2
+
+                text-xs
+                sm:text-sm
+                2xl:text-base
+
+                leading-relaxed
+                max-w-2xl
+              "
+            >
               Visualizá todas las fechas importantes del instituto, filtrá por
               aula y administrá el calendario académico.
             </p>
           </div>
         </div>
 
+        {/* ========================================= */}
         {/* ACCIONES */}
+        {/* ========================================= */}
 
-        <div className="flex gap-4">
+        <div
+          ref={dropdownRef}
+          className="
+            relative
+
+            grid
+            grid-cols-2
+
+            sm:flex
+            sm:flex-wrap
+            sm:items-center
+
+            gap-2
+            sm:gap-3
+            2xl:gap-4
+
+            w-full
+            xl:w-auto
+
+            min-w-0
+            shrink-0
+          "
+        >
+          {/* ========================================= */}
+          {/* VOLVER AL DASHBOARD */}
+          {/* ========================================= */}
+
           <Link
             href="/admin/dashboard"
+            style={{
+              color: "#ffffff",
+            }}
             className="
-              h-12
-              px-5
-              rounded-2xl
-              bg-white/15
-              hover:bg-white/25
-              backdrop-blur
-              transition
               flex
               items-center
-              gap-2
-              font-medium
-              whitespace-nowrap
+              justify-center
+
+              min-w-0
+
+              h-10
+              sm:h-11
+              2xl:h-12
+
+              px-2
+              sm:px-4
+              2xl:px-5
+
+              gap-1.5
+              sm:gap-2
+
+              rounded-xl
+              2xl:rounded-2xl
+
+              bg-white/15
+              hover:bg-white/25
+
+              border border-white/20
+
+              text-xs
+              sm:text-sm
+              2xl:text-base
+
+              font-semibold
+
+              transition-colors
+              duration-200
             "
           >
-            <ArrowLeft size={18} />
-            Dashboard
+            <ArrowLeft
+              className="
+                w-3.5 h-3.5
+                sm:w-4 sm:h-4
+                2xl:w-[18px] 2xl:h-[18px]
+
+                shrink-0
+              "
+            />
+
+            <span>Dashboard</span>
           </Link>
 
-          {/* DROPDOWN */}
+          {/* ========================================= */}
+          {/* NUEVA FECHA */}
+          {/* ========================================= */}
 
-          <div className="relative group">
-            <button
-              type="button"
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setIsOpen((previous) => !previous)}
+            aria-expanded={isOpen}
+            aria-controls="calendar-create-dropdown"
+            style={{
+              backgroundColor: "#ffffff",
+              color: "#0e7490",
+            }}
+            className="
+              flex
+              items-center
+              justify-center
+
+              min-w-0
+
+              h-10
+              sm:h-11
+              2xl:h-12
+
+              px-2
+              sm:px-4
+              2xl:px-5
+
+              gap-1.5
+              sm:gap-2
+
+              rounded-xl
+              2xl:rounded-2xl
+
+              text-xs
+              sm:text-sm
+              2xl:text-base
+
+              font-semibold
+
+              shadow-md
+
+              hover:opacity-90
+              active:scale-[0.98]
+
+              transition-all
+              duration-200
+
+              cursor-pointer
+            "
+          >
+            <Plus
               className="
-                h-12
-                px-5
-                rounded-2xl
-                bg-white
-                text-cyan-700
-                hover:bg-cyan-50
-                transition
-                flex
-                items-center
-                gap-2
-                font-semibold
-                shadow-lg
-                whitespace-nowrap
+                w-4 h-4
+                2xl:w-[18px] 2xl:h-[18px]
+
+                shrink-0
               "
-            >
-              <Plus size={18} />
-              Nueva fecha
-              <ChevronDown
-                size={18}
-                className="
-                  transition-transform
-                  duration-200
-                  group-hover:rotate-180
-                "
-              />
-            </button>
+            />
 
-            {/* DROPDOWN MENU */}
+            <span>Nueva fecha</span>
 
-            <div
-              className="
-                absolute
-                right-0
-                top-full
-                mt-3
-                w-80
-                rounded-2xl
-                bg-white
-                shadow-2xl
-                border
-                border-slate-200
+            <ChevronDown
+              className={`
+                w-3.5 h-3.5
+                sm:w-4 sm:h-4
+                2xl:w-[18px] 2xl:h-[18px]
 
-                opacity-0
-                invisible
-                translate-y-2
+                shrink-0
 
-                group-hover:opacity-100
-                group-hover:visible
-                group-hover:translate-y-0
-
-                transition-all
+                transition-transform
                 duration-200
 
+                ${isOpen ? "rotate-180" : ""}
+              `}
+            />
+          </button>
+
+          {/* ========================================= */}
+          {/* DROPDOWN MENU */}
+          {/* ========================================= */}
+
+          {isOpen && (
+            <div
+              id="calendar-create-dropdown"
+              style={{
+                backgroundColor: "#ffffff",
+                borderColor: "#e2e8f0",
+                color: "#0f172a",
+              }}
+              className="
+                absolute
+
+                top-full
+                left-0
+                right-0
+
+                sm:left-auto
+                sm:right-0
+
+                mt-2
+                sm:mt-3
+
+                w-full
+                sm:w-80
+                sm:max-w-[calc(100vw-32px)]
+
+                rounded-xl
+                sm:rounded-2xl
+
+                border
+                shadow-2xl
+
                 overflow-hidden
-                z-[9999]
+
+                z-30
               "
             >
+              {/* ENCABEZADO DEL DROPDOWN */}
+
+              <div
+                className="
+                  px-3 py-2.5
+                  sm:px-4 sm:py-3
+
+                  bg-slate-50
+
+                  border-b
+                  border-slate-200
+                "
+              >
+                <p
+                  className="
+                    text-xs
+                    font-bold
+                    text-slate-800
+                  "
+                >
+                  Crear nueva fecha
+                </p>
+
+                <p
+                  className="
+                    mt-0.5
+                    text-[11px]
+                    sm:text-xs
+                    text-slate-500
+                  "
+                >
+                  Seleccioná el alcance del evento.
+                </p>
+              </div>
+
+              {/* ========================================= */}
               {/* TODAS LAS AULAS */}
+              {/* ========================================= */}
 
               <button
                 type="button"
-                onClick={onGlobal}
+                onClick={handleGlobal}
                 className="
                   w-full
-                  text-left
-                  px-5
-                  py-4
-                  hover:bg-slate-50
-                  transition
-                  text-slate-700
+                  min-w-0
+
                   flex
                   items-center
+
                   gap-3
+
+                  px-3 py-3
+                  sm:px-4 sm:py-4
+
+                  text-left
+
+                  hover:bg-cyan-50
+                  active:bg-cyan-100
+
+                  transition-colors
+                  duration-200
+
+                  cursor-pointer
                 "
               >
-                <span className="text-xl">🌎</span>
+                <div
+                  style={{
+                    backgroundColor: "#ecfeff",
+                    borderColor: "#a5f3fc",
+                    color: "#0e7490",
+                  }}
+                  className="
+                    w-9 h-9
+                    sm:w-10 sm:h-10
 
-                <div>
-                  <p className="font-semibold">Todas las aulas</p>
+                    rounded-xl
+                    border
 
-                  <p className="text-sm text-slate-500">
+                    flex
+                    items-center
+                    justify-center
+
+                    shrink-0
+                  "
+                >
+                  <Globe
+                    className="
+                      w-[18px] h-[18px]
+                      sm:w-5 sm:h-5
+                    "
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <p
+                    className="
+                      text-sm
+                      font-semibold
+                      text-slate-800
+                    "
+                  >
+                    Todas las aulas
+                  </p>
+
+                  <p
+                    className="
+                      mt-0.5
+
+                      text-xs
+                      text-slate-500
+                      leading-relaxed
+                    "
+                  >
                     La fecha se creará en todas las clases.
                   </p>
                 </div>
               </button>
 
+              {/* ========================================= */}
               {/* AULA ESPECÍFICA */}
+              {/* ========================================= */}
 
               <button
                 type="button"
-                onClick={onClassroom}
+                onClick={handleClassroom}
                 className="
                   w-full
-                  text-left
-                  px-5
-                  py-4
-                  hover:bg-slate-50
-                  transition
-                  border-t
-                  border-slate-100
-                  text-slate-700
+                  min-w-0
+
                   flex
                   items-center
+
                   gap-3
+
+                  px-3 py-3
+                  sm:px-4 sm:py-4
+
+                  text-left
+
+                  border-t
+                  border-slate-100
+
+                  hover:bg-blue-50
+                  active:bg-blue-100
+
+                  transition-colors
+                  duration-200
+
+                  cursor-pointer
                 "
               >
-                <span className="text-xl">🏫</span>
+                <div
+                  style={{
+                    backgroundColor: "#eff6ff",
+                    borderColor: "#bfdbfe",
+                    color: "#1d4ed8",
+                  }}
+                  className="
+                    w-9 h-9
+                    sm:w-10 sm:h-10
 
-                <div>
-                  <p className="font-semibold">Aula específica</p>
+                    rounded-xl
+                    border
 
-                  <p className="text-sm text-slate-500">
+                    flex
+                    items-center
+                    justify-center
+
+                    shrink-0
+                  "
+                >
+                  <School
+                    className="
+                      w-[18px] h-[18px]
+                      sm:w-5 sm:h-5
+                    "
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <p
+                    className="
+                      text-sm
+                      font-semibold
+                      text-slate-800
+                    "
+                  >
+                    Aula específica
+                  </p>
+
+                  <p
+                    className="
+                      mt-0.5
+
+                      text-xs
+                      text-slate-500
+                      leading-relaxed
+                    "
+                  >
                     Seleccioná una clase en particular.
                   </p>
                 </div>
               </button>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>

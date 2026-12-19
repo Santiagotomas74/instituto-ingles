@@ -12,6 +12,7 @@ export type Material = {
   archivo_url: string | null;
   archivo_nombre: string | null;
   archivo_size: number | null;
+  publicado: boolean;
 
   url: string | null;
 

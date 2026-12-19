@@ -38,14 +38,14 @@ export default function ClassroomsClient({
   );
 
   return (
-    <main className="min-h-screen w-full min-w-0 bg-slate-100">
+    <main className="relative isolate z-0 min-h-screen w-full min-w-0 bg-slate-100">
       {/* ========================================= */}
       {/* HERO */}
       {/* ========================================= */}
 
       <section
         className="
-          relative overflow-hidden
+          relative isolate overflow-hidden
 
           bg-gradient-to-r
           from-slate-950
