@@ -76,3 +76,95 @@ html {
 .whatsapp-pulse {
   animation: whatsapp-pulse 2.5s ease-out infinite;
 }
+
+/* ========================================= */
+/* FOOTER */
+/* ========================================= */
+
+.footer-contact-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 10px;
+  background-color: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.developer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 50%;
+  background-color: #162032;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.developer-social:hover {
+  transform: translateY(-2px);
+}
+
+.developer-social:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* Pantallas grandes */
+
+@media (min-width: 1536px) {
+  .footer-contact-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .developer-social {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Accesibilidad */
+
+@media (prefers-reduced-motion: reduce) {
+  .developer-social {
+    transition: none;
+  }
+
+  .developer-social:hover {
+    transform: none;
+  }
+}
+/* Desplazamiento hacia las secciones de la landing */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
